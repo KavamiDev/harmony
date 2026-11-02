@@ -1,0 +1,222 @@
+// Harmony domain. Every record belongs to a family; access rules live in the API (CASL).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Side {
+  A
+  B
+}
+
+enum DocumentCategory {
+  SCHOOL
+  ADMIN
+  ACTIVITY
+  OTHER
+}
+
+enum ChangeKind {
+  OVERRIDE
+  CYCLE
+}
+
+enum ChangeStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  CANCELLED
+}
+
+enum NotificationKind {
+  MAIL
+  MESSAGE
+  CHANGE
+  CHANGE_ANSWERED
+}
+
+model User {
+  id        String   @id @default(uuid()) @db.Uuid
+  email     String   @unique
+  createdAt DateTime @default(now())
+
+  member Member?
+}
+
+model Family {
+  id               String    @id @default(uuid()) @db.Uuid
+  name             String
+  createdAt        DateTime  @default(now())
+  trialEndsAt      DateTime
+  paidUntil        DateTime?
+  stripeCustomerId String?   @unique
+
+  members   Member[]
+  invites   Invite[]
+  children  Child[]
+  events    Event[]
+  messages  Message[]
+  mails     Mail[]
+  documents Document[]
+}
+
+model Member {
+  userId        String   @unique @db.Uuid // one family per parent in V1
+  familyId      String   @db.Uuid
+  displayName   String
+  side          Side
+  notifyMail    Boolean  @default(true)
+  notifyMessage Boolean  @default(true)
+  notifyChange  Boolean  @default(true)
+  joinedAt      DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  family Family @relation(fields: [familyId], references: [id], onDelete: Cascade)
+
+  @@id([familyId, userId])
+  @@unique([familyId, side])
+}
+
+model Invite {
+  tokenHash String    @id
+  familyId  String    @db.Uuid
+  createdAt DateTime  @default(now())
+  expiresAt DateTime
+  usedAt    DateTime?
+
+  family Family @relation(fields: [familyId], references: [id], onDelete: Cascade)
+}
+
+model Child {
+  id        String   @id @default(uuid()) @db.Uuid
+  familyId  String   @db.Uuid
+  firstName String
+  mailLocal String   @unique
+  createdAt DateTime @default(now())
+
+  family  Family           @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  plan    CustodyPlan?
+  changes CustodyChange[]
+  mails   Mail[]
+}
+
+model CustodyPlan {
+  childId      String   @id @db.Uuid
+  cycle        String
+  anchor       DateTime @db.Date
+  handoverTime String
+  updatedAt    DateTime @updatedAt
+
+  child Child @relation(fields: [childId], references: [id], onDelete: Cascade)
+}
+
+model CustodyChange {
+  id           String       @id @default(uuid()) @db.Uuid
+  childId      String       @db.Uuid
+  kind         ChangeKind
+  startDate    DateTime?    @db.Date
+  endDate      DateTime?    @db.Date
+  side         Side?
+  cycle        String?
+  anchor       DateTime?    @db.Date
+  handoverTime String?
+  note         String?
+  status       ChangeStatus @default(PENDING)
+  proposedBy   String?      @db.Uuid
+  decidedBy    String?      @db.Uuid
+  createdAt    DateTime     @default(now())
+  decidedAt    DateTime?
+
+  child Child @relation(fields: [childId], references: [id], onDelete: Cascade)
+
+  @@index([childId, status])
+}
+
+model Event {
+  id        String    @id @default(uuid()) @db.Uuid
+  familyId  String    @db.Uuid
+  title     String
+  startsAt  DateTime
+  endsAt    DateTime?
+  allDay    Boolean   @default(false)
+  place     String?
+  notes     String?
+  createdBy String?   @db.Uuid
+  createdAt DateTime  @default(now())
+
+  family Family @relation(fields: [familyId], references: [id], onDelete: Cascade)
+
+  @@index([familyId, startsAt])
+}
+
+model Message {
+  id        String   @id @default(uuid()) @db.Uuid
+  familyId  String   @db.Uuid
+  authorId  String?  @db.Uuid
+  body      String
+  createdAt DateTime @default(now())
+
+  family Family @relation(fields: [familyId], references: [id], onDelete: Cascade)
+
+  @@index([familyId, createdAt])
+}
+
+model Mail {
+  id                 String   @id @default(uuid()) @db.Uuid
+  familyId           String   @db.Uuid
+  childId            String   @db.Uuid
+  messageId          String   @unique
+  fromAddr           String
+  fromName           String?
+  subject            String   @default("")
+  text               String   @default("")
+  skippedAttachments Json     @default("[]")
+  receivedAt         DateTime @default(now())
+
+  family    Family     @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  child     Child      @relation(fields: [childId], references: [id], onDelete: Cascade)
+  documents Document[]
+
+  @@index([familyId, receivedAt(sort: Desc)])
+}
+
+model Document {
+  id        String           @id @default(uuid()) @db.Uuid
+  familyId  String           @db.Uuid
+  mailId    String?          @db.Uuid
+  category  DocumentCategory
+  name      String
+  objectKey String           @unique // Cloudflare R2
+  size      Int
+  mime      String
+  createdBy String?          @db.Uuid
+  createdAt DateTime         @default(now())
+
+  family Family @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  mail   Mail?  @relation(fields: [mailId], references: [id], onDelete: Cascade)
+
+  @@index([familyId, createdAt(sort: Desc)])
+}
+
+model Notification {
+  id        String           @id @default(uuid()) @db.Uuid
+  recipient String           @db.Uuid
+  kind      NotificationKind
+  refId     String           @db.Uuid
+  createdAt DateTime         @default(now())
+  sentAt    DateTime?
+
+  @@unique([recipient, kind, refId])
+}
+
+model CalendarFeed {
+  userId    String   @id @db.Uuid
+  tokenHash String   @unique
+  createdAt DateTime @default(now())
+}

@@ -1,9 +1,12 @@
 node_modules/
 dist/
+.next/
+.turbo/
 .env
-.DS_Store
-.wrangler/
-supabase/.temp/
-*.local
+.env.local
 .dev.vars
-supabase/functions/.env
+.wrangler/
+coverage/
+apps/api/src/generated/
+.DS_Store
+.vscode/
