@@ -1,8 +1,8 @@
 // Harmony domain. Every record belongs to a family; access rules live in the API (CASL).
 
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
   moduleFormat = "cjs"
 }
 
@@ -82,6 +82,7 @@ model Family {
   members   Member[]
   invites   Invite[]
   children  Child[]
+  changes   CustodyChange[]
   events    Event[]
   messages  Message[]
   mails     Mail[]
@@ -124,7 +125,7 @@ model Child {
   mailLocal String   @unique
   createdAt DateTime @default(now())
 
-  family  Family           @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  family  Family          @relation(fields: [familyId], references: [id], onDelete: Cascade)
   plan    CustodyPlan?
   changes CustodyChange[]
   mails   Mail[]
@@ -142,6 +143,7 @@ model CustodyPlan {
 
 model CustodyChange {
   id           String       @id @default(uuid()) @db.Uuid
+  familyId     String       @db.Uuid
   childId      String       @db.Uuid
   kind         ChangeKind
   startDate    DateTime?    @db.Date
@@ -157,9 +159,10 @@ model CustodyChange {
   createdAt    DateTime     @default(now())
   decidedAt    DateTime?
 
-  child Child @relation(fields: [childId], references: [id], onDelete: Cascade)
+  family Family @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  child  Child  @relation(fields: [childId], references: [id], onDelete: Cascade)
 
-  @@index([childId, status])
+  @@index([familyId, createdAt(sort: Desc)])
 }
 
 model Event {

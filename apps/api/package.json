@@ -24,6 +24,7 @@
     "vitest": "^5.0.5"
   },
   "dependencies": {
+    "@casl/ability": "^7.1.1",
     "@harmony/domain": "workspace:*",
     "@nestjs/authentication": "0.1.2",
     "@nestjs/common": "^12.3.2",

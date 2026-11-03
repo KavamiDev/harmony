@@ -13,3 +13,12 @@
 - Isolation sans CASL pour l'instant : chaque route dérive la famille de la session, aucun identifiant de famille ne vient du client. CASL arrivera avec les ressources adressées par id (rendez-vous, documents).
 - Tests e2e : un harnais commun `test/harness.ts` (Postgres Testcontainers, code de connexion capturé). Les tests restent sous la limite de 5 codes par minute.
 - Piège : `prisma migrate dev` (Prisma 7) ne régénère plus le client ; lancer `pnpm db:generate` après.
+- Calendrier : `GET /custody` (qui a l'enfant chaque jour, calculé par `custodyRange` du domaine), demandes de changement (`POST /custody/changes`, puis `accept`, `decline`, `cancel`) et rendez-vous (`GET/POST /events`, `DELETE /events/:id`). Mêmes règles que les fonctions SQL de la V1.
+- CASL entre ici (`src/family/ability.ts`) : il dit *qui* peut agir (sa famille, pas sa propre demande, écriture seulement si l'abonnement est actif). L'*état* (déjà décidé) reste vérifié par le service, de façon atomique (`updateMany … status: PENDING`) : deux clics simultanés donnent un seul vainqueur.
+- Un enregistrement d'une autre famille répond 404 (il n'existe pas pour vous) ; le sien mais interdit répond 403 ; déjà décidé, 409.
+- `MemberService.context` : chaque route part du parent connecté et en tire famille, enfant, nombre de parents et droits. Aucun identifiant de famille ne vient du client.
+- `CustodyChange` gagne `familyId` (migration `change_family`), comme en V1 : filtre direct et condition CASL.
+- Règle pure ajoutée : `isValidOverride` (fin après début, 92 jours au plus), testée dans le domaine.
+- API passée de `moduleResolution: Node10` (déprécié en TS 6) à `nodenext` : Node10 ignore le champ `exports` des paquets, donc les types de CASL. La sortie reste du CommonJS.
+- Piège CASL : chaque sujet doit avoir son propre `ForcedSubject<"Nom">`, sinon les conditions sont typées `never`.
+- Note : `node dist/main.js` ne lit pas `.env` ; en local lancer `node --env-file=.env dist/main.js`.

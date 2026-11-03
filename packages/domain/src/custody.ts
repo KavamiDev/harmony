@@ -27,6 +27,12 @@ const fromDay = (n: number) => new Date(n * DAY).toISOString().slice(0, 10);
 export const isValidCycle = (cycle: string) =>
   /^[AB]+$/.test(cycle) && (cycle.length === 7 || cycle.length === 14);
 
+/** A one-off change lasts at most about three months. */
+export const MAX_OVERRIDE_DAYS = 92;
+
+export const isValidOverride = (start: string, end: string) =>
+  start <= end && toDay(end) - toDay(start) <= MAX_OVERRIDE_DAYS;
+
 export function custodyOn(plan: CustodyPlan, date: string, overrides: Override[] = []): Side {
   let winner: Override | undefined;
   for (const o of overrides)

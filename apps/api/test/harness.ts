@@ -36,6 +36,7 @@ export async function startApp() {
   return {
     sent,
     prisma: app.get(PrismaService),
+    call,
     get: (path: string, cookie?: string) => call("GET", path, undefined, cookie),
     post: (path: string, body: unknown = {}, cookie?: string) => call("POST", path, body, cookie),
     cookieOf: (res: Response) => res.headers.get("set-cookie")?.split(";")[0] ?? "",

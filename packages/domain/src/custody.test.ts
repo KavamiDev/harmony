@@ -123,3 +123,17 @@ describe("customCycle helpers", () => {
     expect(toggleDay("AAAAAAABBBBBBB", 13)).toBe("AAAAAAABBBBBBA");
   });
 });
+
+describe("isValidOverride", () => {
+  it("accepts one day and up to three months", async () => {
+    const { isValidOverride } = await import("./custody");
+    expect(isValidOverride("2026-11-04", "2026-11-04")).toBe(true);
+    expect(isValidOverride("2026-11-01", "2027-02-01")).toBe(true);
+  });
+
+  it("refuses an end before the start or more than 92 days", async () => {
+    const { isValidOverride } = await import("./custody");
+    expect(isValidOverride("2026-11-05", "2026-11-04")).toBe(false);
+    expect(isValidOverride("2026-11-01", "2027-02-02")).toBe(false);
+  });
+});

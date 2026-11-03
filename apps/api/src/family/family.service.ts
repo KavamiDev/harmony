@@ -13,6 +13,7 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
+import { day } from "../common/day";
 import { Prisma } from "../generated/prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
 import type { CreateFamilyDto } from "./family.schemas";
@@ -22,7 +23,6 @@ const MAIL_LOCAL_TRIES = 3;
 
 const isDuplicate = (error: unknown) =>
   error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
-const day = (date: Date) => date.toISOString().slice(0, 10);
 
 @Injectable()
 export class FamilyService {
