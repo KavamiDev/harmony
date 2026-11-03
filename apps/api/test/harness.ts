@@ -6,8 +6,11 @@ import { AppModule } from "../src/app.module";
 import { LoginCodeMailer } from "../src/auth/login-code.mailer";
 import { PrismaService } from "../src/prisma/prisma.service";
 
+export const MAIL_IN_SECRET = "test-mail-in-secret";
+
 // The real application on a real Postgres. Only the outgoing mail is captured.
 export async function startApp() {
+  process.env.MAIL_IN_SECRET = MAIL_IN_SECRET;
   const db: StartedPostgreSqlContainer = await new PostgreSqlContainer(
     "postgres:17-alpine",
   ).start();
@@ -41,6 +44,7 @@ export async function startApp() {
     });
 
   return {
+    base,
     sent,
     prisma: app.get(PrismaService),
     call,

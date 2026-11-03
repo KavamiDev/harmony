@@ -26,3 +26,10 @@
 - Le direct passe par les Server-Sent Events intégrés à NestJS (`@Sse`), sans dépendance : le flux ne va que dans un sens (serveur vers navigateur), ce qui suffit. Le cookie de session protège le flux comme les autres routes.
 - Limite assumée : la diffusion (`MessageFeed`) est en mémoire, juste tant que l'API tourne en un seul exemplaire. À plusieurs, elle passera par un canal Redis.
 - Le nom et le côté de l'auteur viennent des membres de la famille ; un parent parti laisse `author: null`.
+- Mail de l'enfant : le Worker `apps/mail-in` garde sa logique pure (`handleMail`, magasin injecté, tests repris). Seul le magasin change : les pièces jointes vont dans R2 par le binding `DOCUMENTS` (aucune clé de stockage dans le code), le reste passe par les routes `/inbound` de l'API.
+- `/inbound` (`children/:mailLocal`, `mails`, `documents`) n'accepte que le Worker : `Authorization: Bearer <MAIL_IN_SECRET>`, comparaison à temps constant, et personne n'entre si le secret n'est pas configuré. Pas de limite de débit sur ces routes.
+- Idempotent : un mail livré deux fois (même Message-ID) répond `{ id: null }` ; une pièce jointe renvoyée après un plantage ne se double pas (`upsert` sur `objectKey`). Si l'API est injoignable, le Worker échoue franchement et Cloudflare réessaie.
+- Côté parents : `GET /mails` (les plus récents d'abord) et `GET /mails/:id` avec ses pièces jointes. Les mails arrivent même en lecture seule : on ne perd jamais un mail de l'école.
+- Le Worker a son `package.json` (ESM, `postal-mime`, `@harmony/domain`) et entre dans Turbo. Lignes passées en camelCase, mêmes formes que l'API.
+- Petits partages : `common/page.ts` (pagination) et `common/prisma-errors.ts` (`isDuplicate`).
+- Reste : l'adresse de téléchargement des pièces jointes (URL R2 signée) arrive avec l'étape Documents. `MAIL_IN_SECRET` est à ajouter aux secrets de l'API et du Worker au déploiement.

@@ -33,22 +33,22 @@ TVqQAAMAAAAEAAAA
 );
 
 function fakeStore(
-  children: Record<string, { id: string; family_id: string }> = {
-    "lea.k7m2": { id: "c1", family_id: "f1" },
+  children: Record<string, { id: string; familyId: string }> = {
+    "lea.k7m2": { id: "c1", familyId: "f1" },
   },
 ) {
   const mails: MailRow[] = [];
-  const uploads: { path: string; size: number; mime: string }[] = [];
+  const uploads: { objectKey: string; size: number; mime: string }[] = [];
   const documents: DocRow[] = [];
   const store: MailStore = {
     findChild: async (local) => children[local] ?? null,
     insertMail: async (row) => {
-      if (mails.some((m) => m.message_id === row.message_id)) return null;
+      if (mails.some((m) => m.messageId === row.messageId)) return null;
       mails.push(row);
       return `m${mails.length}`;
     },
-    upload: async (path, bytes, mime) => {
-      uploads.push({ path, size: bytes.byteLength, mime });
+    upload: async (objectKey, bytes, mime) => {
+      uploads.push({ objectKey, size: bytes.byteLength, mime });
     },
     insertDocument: async (row) => {
       documents.push(row);
@@ -73,25 +73,21 @@ describe("handleMail", () => {
       skipped: [{ name: "virus.exe", reason: "type" }],
     });
     expect(s.mails[0]).toMatchObject({
-      family_id: "f1",
-      child_id: "c1",
-      message_id: "<abc@ecole.example>",
-      from_addr: "secretariat@ecole.example",
-      from_name: "Ecole Jules-Verne",
+      childId: "c1",
+      messageId: "<abc@ecole.example>",
+      fromAddr: "secretariat@ecole.example",
+      fromName: "Ecole Jules-Verne",
       subject: "Sortie au musée",
       text: "Bonjour, voici l'autorisation pour jeudi.",
-      skipped_attachments: [{ name: "virus.exe", reason: "type" }],
+      skippedAttachments: [{ name: "virus.exe", reason: "type" }],
     });
     expect(s.uploads).toEqual([
-      { path: "f1/mail/m1/1-autorisation.pdf", size: 9, mime: "application/pdf" },
+      { objectKey: "f1/mail/m1/1-autorisation.pdf", size: 9, mime: "application/pdf" },
     ]);
     expect(s.documents[0]).toMatchObject({
-      family_id: "f1",
-      child_id: "c1",
-      mail_id: "m1",
-      category: "other",
+      mailId: "m1",
       name: "autorisation.pdf",
-      path: "f1/mail/m1/1-autorisation.pdf",
+      objectKey: "f1/mail/m1/1-autorisation.pdf",
       size: 9,
       mime: "application/pdf",
     });
@@ -132,7 +128,7 @@ describe("handleMail", () => {
     expect(
       await handleMail({ raw, to: "lea.k7m2@harmony.fr", domain: DOMAIN, store: s.store }),
     ).toEqual({ status: "duplicate" });
-    expect(String(s.mails[0]!.message_id)).toMatch(/^sha256:[0-9a-f]{64}$/);
+    expect(String(s.mails[0]?.messageId)).toMatch(/^sha256:[0-9a-f]{64}$/);
   });
 
   it("turns an HTML-only mail into text", async () => {
@@ -142,7 +138,7 @@ describe("handleMail", () => {
     );
     const s = fakeStore();
     await handleMail({ raw, to: "lea.k7m2@harmony.fr", domain: DOMAIN, store: s.store });
-    expect(s.mails[0]!.text).toBe("Entraînement décalé\nà 17 h 30\nMerci");
+    expect(s.mails[0]?.text).toBe("Entraînement décalé\nà 17 h 30\nMerci");
   });
 });
 

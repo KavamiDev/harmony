@@ -4,14 +4,10 @@ import { ApiBody } from "@nestjs/swagger";
 import { from, switchMap } from "rxjs";
 import type { AuthUser } from "../auth/session-user.provider";
 import { bodyOf } from "../common/body-of";
+import { type PageDto, pageSchema } from "../common/page";
 import { ZodPipe } from "../common/zod.pipe";
 import { MemberService } from "../family/member.service";
-import {
-  type MessagePageDto,
-  messagePageSchema,
-  type NewMessageDto,
-  newMessageSchema,
-} from "./message.schemas";
+import { type NewMessageDto, newMessageSchema } from "./message.schemas";
 import { MessageService } from "./message.service";
 
 @Controller("messages")
@@ -22,10 +18,7 @@ export class MessageController {
   ) {}
 
   @Get()
-  async list(
-    @CurrentUser() user: AuthUser,
-    @Query(new ZodPipe(messagePageSchema)) page: MessagePageDto,
-  ) {
+  async list(@CurrentUser() user: AuthUser, @Query(new ZodPipe(pageSchema)) page: PageDto) {
     return this.messages.list(await this.members.context(user.id), page);
   }
 

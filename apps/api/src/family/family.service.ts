@@ -14,15 +14,12 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { day } from "../common/day";
-import { Prisma } from "../generated/prisma/client";
+import { isDuplicate } from "../common/prisma-errors";
 import { PrismaService } from "../prisma/prisma.service";
 import type { CreateFamilyDto } from "./family.schemas";
 
 const ALREADY_IN_FAMILY = "Vous faites déjà partie d'une famille.";
 const MAIL_LOCAL_TRIES = 3;
-
-const isDuplicate = (error: unknown) =>
-  error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
 
 @Injectable()
 export class FamilyService {

@@ -1,9 +1,9 @@
 import { Injectable } from "@nestjs/common";
+import type { PageDto } from "../common/page";
 import { authorizeCreate } from "../family/ability";
 import type { MemberContext } from "../family/member.service";
 import type { Message } from "../generated/prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
-import type { MessagePageDto } from "./message.schemas";
 import { MessageFeed } from "./message-feed";
 
 type Author = { displayName: string; side: string };
@@ -17,7 +17,7 @@ export class MessageService {
   ) {}
 
   /** The latest messages before a date, oldest first. */
-  async list(member: MemberContext, page: MessagePageDto) {
+  async list(member: MemberContext, page: PageDto) {
     const [messages, authors] = await Promise.all([
       this.prisma.message.findMany({
         where: {

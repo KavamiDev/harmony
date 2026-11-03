@@ -1,35 +1,32 @@
 // What happens when a mail reaches lea.k7m2@<domain>. Pure logic: storage is injected.
-import PostalMime from "postal-mime";
-import { acceptAttachment, safeFileName } from "../../src/lib/attachments";
-import { recipientLocal } from "../../src/lib/mail-address";
 
+import { acceptAttachment, recipientLocal, safeFileName } from "@harmony/domain";
+import PostalMime from "postal-mime";
+
+// Same shapes as the API's /inbound routes.
 export interface MailRow {
-  family_id: string;
-  child_id: string;
-  message_id: string;
-  from_addr: string;
-  from_name: string | null;
+  childId: string;
+  messageId: string;
+  fromAddr: string;
+  fromName: string | null;
   subject: string;
   text: string;
-  skipped_attachments: { name: string; reason: string }[];
+  skippedAttachments: { name: string; reason: string }[];
 }
 
 export interface DocRow {
-  family_id: string;
-  child_id: string;
-  mail_id: string;
-  category: "other";
+  mailId: string;
   name: string;
-  path: string;
+  objectKey: string;
   size: number;
   mime: string;
 }
 
 export interface MailStore {
-  findChild(local: string): Promise<{ id: string; family_id: string } | null>;
-  /** Returns the new mail id, or null when this message_id is already stored. */
+  findChild(local: string): Promise<{ id: string; familyId: string } | null>;
+  /** Returns the new mail id, or null when this Message-ID is already stored. */
   insertMail(row: MailRow): Promise<string | null>;
-  upload(path: string, bytes: Uint8Array, mime: string): Promise<void>;
+  upload(objectKey: string, bytes: Uint8Array, mime: string): Promise<void>;
   insertDocument(row: DocRow): Promise<void>;
 }
 
@@ -79,27 +76,23 @@ export async function handleMail(input: {
   });
 
   const mailId = await input.store.insertMail({
-    family_id: child.family_id,
-    child_id: child.id,
-    message_id: mail.messageId?.trim() || `sha256:${await sha256(raw)}`,
-    from_addr: mail.from?.address ?? "inconnu",
-    from_name: mail.from?.name || null,
+    childId: child.id,
+    messageId: mail.messageId?.trim() || `sha256:${await sha256(raw)}`,
+    fromAddr: mail.from?.address ?? "inconnu",
+    fromName: mail.from?.name || null,
     subject: (mail.subject ?? "").trim().slice(0, 300),
     text: (mail.text?.trim() || htmlToText(mail.html ?? "")).slice(0, MAX_TEXT),
-    skipped_attachments: skipped,
+    skippedAttachments: skipped,
   });
   if (!mailId) return { status: "duplicate" };
 
   for (const f of accepted) {
-    const path = `${child.family_id}/mail/${mailId}/${f.index}-${f.name}`;
-    await input.store.upload(path, f.bytes, f.mime);
+    const objectKey = `${child.familyId}/mail/${mailId}/${f.index}-${f.name}`;
+    await input.store.upload(objectKey, f.bytes, f.mime);
     await input.store.insertDocument({
-      family_id: child.family_id,
-      child_id: child.id,
-      mail_id: mailId,
-      category: "other",
+      mailId,
       name: f.name,
-      path,
+      objectKey,
       size: f.bytes.byteLength,
       mime: f.mime,
     });
