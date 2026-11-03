@@ -5,5 +5,6 @@ export * from "./change-text";
 export * from "./custody";
 export * from "./dates";
 export * from "./invite";
+export * from "./login-code";
 export * from "./mail-address";
 export * from "./subscription";

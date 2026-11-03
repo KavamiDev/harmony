@@ -1,0 +1,57 @@
+import { execSync } from "node:child_process";
+import type { INestApplication } from "@nestjs/common";
+import { Test } from "@nestjs/testing";
+import { PostgreSqlContainer, type StartedPostgreSqlContainer } from "@testcontainers/postgresql";
+import { AppModule } from "../src/app.module";
+import { LoginCodeMailer } from "../src/auth/login-code.mailer";
+import { PrismaService } from "../src/prisma/prisma.service";
+
+// The real application on a real Postgres. Only the outgoing mail is captured.
+export async function startApp() {
+  const db: StartedPostgreSqlContainer = await new PostgreSqlContainer(
+    "postgres:17-alpine",
+  ).start();
+  process.env.DATABASE_URL = db.getConnectionUri();
+  execSync("pnpm exec prisma migrate deploy", { env: process.env, stdio: "pipe" });
+
+  const sent = new Map<string, string>();
+  const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
+    .overrideProvider(LoginCodeMailer)
+    .useValue({ send: async (to: string, code: string) => sent.set(to, code) })
+    .compile();
+  const app: INestApplication = moduleRef.createNestApplication();
+  await app.listen(0);
+  const base = await app.getUrl();
+
+  const call = (method: string, path: string, body?: unknown, cookie?: string) =>
+    fetch(`${base}${path}`, {
+      method,
+      headers: {
+        ...(body === undefined ? {} : { "content-type": "application/json" }),
+        ...(cookie ? { cookie } : {}),
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+
+  return {
+    sent,
+    prisma: app.get(PrismaService),
+    get: (path: string, cookie?: string) => call("GET", path, undefined, cookie),
+    post: (path: string, body: unknown = {}, cookie?: string) => call("POST", path, body, cookie),
+    cookieOf: (res: Response) => res.headers.get("set-cookie")?.split(";")[0] ?? "",
+
+    /** Signs in through the real code flow and returns the session cookie. */
+    async signIn(email: string) {
+      await call("POST", "/auth/code", { email });
+      const res = await call("POST", "/auth/verify", { email, code: sent.get(email) });
+      return res.headers.get("set-cookie")?.split(";")[0] ?? "";
+    },
+
+    async stop() {
+      await app.close();
+      await db.stop();
+    },
+  };
+}
+
+export type TestApp = Awaited<ReturnType<typeof startApp>>;

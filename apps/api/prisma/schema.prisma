@@ -46,7 +46,29 @@ model User {
   email     String   @unique
   createdAt DateTime @default(now())
 
-  member Member?
+  member   Member?
+  sessions Session[]
+}
+
+// A pending sign-in. One per address: asking again replaces the previous code.
+model LoginCode {
+  email     String   @id
+  codeHash  String
+  expiresAt DateTime
+  attempts  Int      @default(0)
+}
+
+model Session {
+  id           String   @id
+  userId       String   @db.Uuid
+  createdAt    DateTime
+  expiresAt    DateTime
+  lastActiveAt DateTime
+  metadata     Json?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 model Family {
@@ -86,9 +108,11 @@ model Member {
 model Invite {
   tokenHash String    @id
   familyId  String    @db.Uuid
+  createdBy String    @db.Uuid
   createdAt DateTime  @default(now())
   expiresAt DateTime
   usedAt    DateTime?
+  usedBy    String?   @db.Uuid
 
   family Family @relation(fields: [familyId], references: [id], onDelete: Cascade)
 }

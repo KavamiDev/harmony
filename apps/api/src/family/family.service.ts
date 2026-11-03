@@ -1,0 +1,173 @@
+import {
+  hashToken,
+  INVITE_DAYS,
+  inviteStatus,
+  makeMailLocal,
+  newInviteToken,
+  planStatus,
+  trialEnd,
+} from "@harmony/domain";
+import {
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from "@nestjs/common";
+import { Prisma } from "../generated/prisma/client";
+import { PrismaService } from "../prisma/prisma.service";
+import type { CreateFamilyDto } from "./family.schemas";
+
+const ALREADY_IN_FAMILY = "Vous faites déjà partie d'une famille.";
+const MAIL_LOCAL_TRIES = 3;
+
+const isDuplicate = (error: unknown) =>
+  error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
+const day = (date: Date) => date.toISOString().slice(0, 10);
+
+@Injectable()
+export class FamilyService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  /** First parent: the family, themself on side A, the child and the custody plan, in one go. */
+  async create(userId: string, dto: CreateFamilyDto) {
+    for (let attempt = 1; ; attempt++) {
+      if (await this.findMember(userId)) throw new ConflictException(ALREADY_IN_FAMILY);
+      try {
+        return await this.prisma.family.create({
+          data: {
+            name: `Famille de ${dto.childFirstName}`,
+            trialEndsAt: trialEnd(Date.now()),
+            members: { create: { userId, displayName: dto.displayName, side: "A" } },
+            children: {
+              create: {
+                firstName: dto.childFirstName,
+                mailLocal: makeMailLocal(dto.childFirstName) as string, // checked by the schema
+                plan: {
+                  create: { cycle: dto.cycle, anchor: new Date(dto.anchor), handoverTime: "18:00" },
+                },
+              },
+            },
+          },
+          select: { id: true },
+        });
+      } catch (error) {
+        // Another family took the same child address: draw a new suffix.
+        if (!isDuplicate(error) || attempt === MAIL_LOCAL_TRIES) throw error;
+      }
+    }
+  }
+
+  async mine(userId: string) {
+    const member = await this.findMember(userId);
+    if (!member) throw new NotFoundException("Aucune famille.");
+    const family = await this.prisma.family.findUniqueOrThrow({
+      where: { id: member.familyId },
+      include: {
+        members: { select: { displayName: true, side: true }, orderBy: { side: "asc" } },
+        children: { include: { plan: true }, orderBy: { createdAt: "asc" }, take: 1 },
+      },
+    });
+    const child = family.children[0];
+    return {
+      id: family.id,
+      name: family.name,
+      plan: planStatus(
+        {
+          trial_ends_at: family.trialEndsAt.toISOString(),
+          paid_until: family.paidUntil?.toISOString() ?? null,
+        },
+        Date.now(),
+      ),
+      trialEndsAt: family.trialEndsAt,
+      paidUntil: family.paidUntil,
+      members: family.members,
+      child: child && {
+        id: child.id,
+        firstName: child.firstName,
+        mailLocal: child.mailLocal,
+        custody: child.plan && {
+          cycle: child.plan.cycle,
+          anchor: day(child.plan.anchor),
+          handoverTime: child.plan.handoverTime,
+        },
+      },
+    };
+  }
+
+  /** The token is shown once; only its hash is stored. */
+  async invite(userId: string) {
+    const member = await this.findMember(userId);
+    if (!member) throw new ForbiddenException("Créez d'abord votre famille.");
+    const token = newInviteToken();
+    await this.prisma.invite.create({
+      data: {
+        tokenHash: await hashToken(token),
+        familyId: member.familyId,
+        createdBy: userId,
+        expiresAt: new Date(Date.now() + INVITE_DAYS * 86_400_000),
+      },
+    });
+    return { token };
+  }
+
+  /** Join page, before sign-in: who invites, for which child. Nothing else leaks. */
+  async preview(token: string) {
+    const invite = await this.findInvite(token);
+    if (!invite) return { status: "invalid" as const };
+    const [inviter, child] = await Promise.all([
+      this.prisma.member.findUnique({ where: { userId: invite.createdBy } }),
+      this.prisma.child.findFirst({
+        where: { familyId: invite.familyId },
+        orderBy: { createdAt: "asc" },
+      }),
+    ]);
+    return {
+      status: await this.statusOf(invite),
+      inviter: inviter?.displayName ?? null,
+      child: child?.firstName ?? null,
+    };
+  }
+
+  /** Second parent: consumes the invite and joins on side B. */
+  async accept(userId: string, token: string, displayName: string) {
+    const invite = await this.findInvite(token);
+    if (!invite) throw new NotFoundException("Invitation inconnue.");
+    const status = await this.statusOf(invite);
+    if (status !== "ok") throw new ConflictException(`Invitation ${status}.`);
+    if (await this.findMember(userId)) throw new ConflictException(ALREADY_IN_FAMILY);
+    try {
+      await this.prisma.$transaction(async (tx) => {
+        // Claiming the invite and the unique (family, side) keep two parents at most, even when racing.
+        const claimed = await tx.invite.updateMany({
+          where: { tokenHash: invite.tokenHash, usedAt: null },
+          data: { usedAt: new Date(), usedBy: userId },
+        });
+        if (claimed.count === 0) throw new ConflictException("Invitation used.");
+        await tx.member.create({
+          data: { familyId: invite.familyId, userId, displayName, side: "B" },
+        });
+      });
+    } catch (error) {
+      if (isDuplicate(error)) throw new ConflictException("Famille complète.");
+      throw error;
+    }
+    return { familyId: invite.familyId };
+  }
+
+  private findMember(userId: string) {
+    return this.prisma.member.findUnique({ where: { userId } });
+  }
+
+  private async findInvite(token: string) {
+    return this.prisma.invite.findUnique({ where: { tokenHash: await hashToken(token) } });
+  }
+
+  private async statusOf(invite: { familyId: string; expiresAt: Date; usedAt: Date | null }) {
+    const members = await this.prisma.member.count({ where: { familyId: invite.familyId } });
+    return inviteStatus(
+      { expires_at: invite.expiresAt.toISOString(), used_at: invite.usedAt?.toISOString() ?? null },
+      members,
+      Date.now(),
+    );
+  }
+}

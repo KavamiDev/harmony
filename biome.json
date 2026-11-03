@@ -19,5 +19,24 @@
     "rules": {
       "recommended": true
     }
+  },
+  "overrides": [
+    {
+      "includes": [
+        "apps/api/src/**"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "useImportType": "off"
+          }
+        }
+      }
+    }
+  ],
+  "javascript": {
+    "parser": {
+      "unsafeParameterDecoratorsEnabled": true
+    }
   }
 }
