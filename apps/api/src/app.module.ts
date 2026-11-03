@@ -7,6 +7,7 @@ import { CalendarModule } from "./calendar/calendar.module";
 import { FamilyModule } from "./family/family.module";
 import { HealthController } from "./health/health.controller";
 import { mailTransport } from "./mail.config";
+import { MessageModule } from "./messages/message.module";
 import { PrismaModule } from "./prisma/prisma.module";
 
 @Module({
@@ -21,6 +22,7 @@ import { PrismaModule } from "./prisma/prisma.module";
     AuthModule,
     FamilyModule,
     CalendarModule,
+    MessageModule,
   ],
   controllers: [HealthController],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],

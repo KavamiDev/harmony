@@ -22,3 +22,7 @@
 - API passée de `moduleResolution: Node10` (déprécié en TS 6) à `nodenext` : Node10 ignore le champ `exports` des paquets, donc les types de CASL. La sortie reste du CommonJS.
 - Piège CASL : chaque sujet doit avoir son propre `ForcedSubject<"Nom">`, sinon les conditions sont typées `never`.
 - Note : `node dist/main.js` ne lit pas `.env` ; en local lancer `node --env-file=.env dist/main.js`.
+- Messages : `GET /messages` (les derniers avant une date, du plus ancien au plus récent, 50 par page), `POST /messages`, et `GET /messages/stream` en direct. Aucune route de modification ni de suppression : la règle « ni modifié ni supprimé » est tenue par l'absence de code, et un test le vérifie.
+- Le direct passe par les Server-Sent Events intégrés à NestJS (`@Sse`), sans dépendance : le flux ne va que dans un sens (serveur vers navigateur), ce qui suffit. Le cookie de session protège le flux comme les autres routes.
+- Limite assumée : la diffusion (`MessageFeed`) est en mémoire, juste tant que l'API tourne en un seul exemplaire. À plusieurs, elle passera par un canal Redis.
+- Le nom et le côté de l'auteur viennent des membres de la famille ; un parent parti laisse `author: null`.

@@ -23,7 +23,13 @@ export async function startApp() {
   await app.listen(0);
   const base = await app.getUrl();
 
-  const call = (method: string, path: string, body?: unknown, cookie?: string) =>
+  const call = (
+    method: string,
+    path: string,
+    body?: unknown,
+    cookie?: string,
+    signal?: AbortSignal,
+  ) =>
     fetch(`${base}${path}`, {
       method,
       headers: {
@@ -31,6 +37,7 @@ export async function startApp() {
         ...(cookie ? { cookie } : {}),
       },
       body: body === undefined ? undefined : JSON.stringify(body),
+      signal,
     });
 
   return {
