@@ -24,24 +24,75 @@
   --color-side-a-soft: #f8dccf;
   --color-side-b: #4a87a8; /* parent B: blue house */
   --color-side-b-soft: #d7ebf1;
+}
 
-  --font-sans: "Nunito", system-ui, sans-serif;
-  --font-display: "Fraunces", Georgia, serif;
+/* Fonts from next/font (see layout.tsx). */
+@theme inline {
+  --font-sans: var(--font-nunito), system-ui, sans-serif;
+  --font-display: var(--font-fraunces), Georgia, serif;
 }
 
 @layer base {
-  html { scroll-behavior: smooth; }
-  body { background: var(--color-bg); color: var(--color-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
-  :focus-visible { outline: 3px solid var(--color-brand); outline-offset: 3px; border-radius: 8px; }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    background: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-brand);
+    outline-offset: 3px;
+    border-radius: 8px;
+  }
 }
 
 @layer components {
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 3rem; padding: 0 1.5rem; border-radius: 999px; font-weight: 700; font-size: 0.95rem; transition: background-color .15s, transform .15s; }
-  .btn:active { transform: translateY(1px); }
-  .btn-primary { background: var(--color-brand); color: #fff; box-shadow: 0 6px 16px -8px rgb(61 103 72 / .7); }
-  .btn-primary:hover { background: var(--color-brand-strong); }
-  .btn-soft { background: #fff; color: var(--color-ink); box-shadow: 0 4px 14px -8px rgb(36 49 42 / .35); }
-  .btn-soft:hover { background: var(--color-meadow-soft); }
-  .eyebrow { font-size: .75rem; letter-spacing: .22em; font-weight: 700; color: var(--color-brand); text-transform: uppercase; }
-  .card { background: #fff; border-radius: 1.5rem; box-shadow: 0 10px 30px -18px rgb(36 49 42 / .35); }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding: 0 1.5rem;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    transition:
+      background-color 0.15s,
+      transform 0.15s;
+  }
+  .btn:active {
+    transform: translateY(1px);
+  }
+  .btn-primary {
+    background: var(--color-brand);
+    color: #fff;
+    box-shadow: 0 6px 16px -8px rgb(61 103 72 / 0.7);
+  }
+  .btn-primary:hover {
+    background: var(--color-brand-strong);
+  }
+  .btn-soft {
+    background: #fff;
+    color: var(--color-ink);
+    box-shadow: 0 4px 14px -8px rgb(36 49 42 / 0.35);
+  }
+  .btn-soft:hover {
+    background: var(--color-meadow-soft);
+  }
+  .eyebrow {
+    font-size: 0.75rem;
+    letter-spacing: 0.22em;
+    font-weight: 700;
+    color: var(--color-brand);
+    text-transform: uppercase;
+  }
+  .card {
+    background: #fff;
+    border-radius: 1.5rem;
+    box-shadow: 0 10px 30px -18px rgb(36 49 42 / 0.35);
+  }
 }

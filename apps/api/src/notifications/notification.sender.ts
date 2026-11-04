@@ -1,9 +1,9 @@
 import { buildEmail, describeChange, isThrottled, type Notice } from "@harmony/domain";
 import {
+  type BeforeApplicationShutdown,
   Injectable,
   Logger,
   type OnApplicationBootstrap,
-  type OnApplicationShutdown,
 } from "@nestjs/common";
 import { dayOrNull } from "../common/day";
 import type { Notification, NotificationKind } from "../generated/prisma/client";
@@ -23,7 +23,7 @@ type Claimed = Pick<Notification, "id" | "familyId" | "recipient" | "kind" | "re
  * Rows are claimed atomically (`SKIP LOCKED`), so several API instances never send twice.
  */
 @Injectable()
-export class NotificationSender implements OnApplicationBootstrap, OnApplicationShutdown {
+export class NotificationSender implements OnApplicationBootstrap, BeforeApplicationShutdown {
   private readonly logger = new Logger(NotificationSender.name);
   private timer?: NodeJS.Timeout;
   private running: Promise<void> | null = null;
@@ -40,7 +40,8 @@ export class NotificationSender implements OnApplicationBootstrap, OnApplication
     this.wake();
   }
 
-  async onApplicationShutdown() {
+  /** Before Prisma disconnects: a send in progress finishes and records its result. */
+  async beforeApplicationShutdown() {
     clearInterval(this.timer);
     await this.running;
   }

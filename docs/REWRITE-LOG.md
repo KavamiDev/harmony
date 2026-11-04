@@ -63,3 +63,13 @@
 - Une famille supprimée arrête de payer : ses abonnements Stripe sont résiliés par l'API de Stripe si `STRIPE_SECRET_KEY` est défini, sinon un avertissement dans les logs. Ce chemin n'est pas testé contre le vrai Stripe.
 - Paiement pour une famille déjà supprimée : 200 sans rien faire, pour que Stripe ne réessaie pas.
 - Variables : `STRIPE_PAYMENT_LINK`, `STRIPE_PORTAL_URL`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_SECRET_KEY`.
+- Front Next.js : les 12 écrans de la V1 portés (accueil public, aperçu, confidentialité, connexion, bienvenue, rejoindre, accueil de l'app, calendrier, mails, messages, documents, réglages). Le rendu et les textes sont ceux de la V1 ; seuls les accès aux données changent.
+- Le navigateur ne parle qu'à Next : `/api/*` est réécrit vers l'API (`API_URL`). Une seule origine, cookie de session propre, pas de CORS. Le direct des messages (SSE) passe aussi par là, sans délai mesurable.
+- Pas de temps réel Supabase : les messages arrivent en direct (SSE), le reste (changements de garde, rendez-vous, mails, documents) se recharge au retour sur l'onglet et toutes les 30 secondes.
+- `GET /families/me` gagne `me` (le parent connecté) et `child.address` (adresse complète, `MAIL_DOMAIN` côté API).
+- Polices servies par Next (`next/font`) : plus de requête vers Google depuis le navigateur des parents.
+- Création de famille : le nom de l'enfant est demandé, et l'adresse s'affiche pendant la saisie (`lea.martin@…`).
+- Réglages : suppression du compte en libre-service, avec un message qui dit ce qui disparaît (le compte seul, ou toute la famille si on est le dernier parent). Lien « Gérer l'abonnement » vers le portail Stripe pour une famille abonnée.
+- Confidentialité mise à jour : nom de famille, prestataires (hébergeur UE, Cloudflare, Resend, Stripe), suppression immédiate, cookie de session. Le nom de l'hébergeur de l'API reste à écrire au déploiement.
+- Biome lit maintenant les directives Tailwind (`css.parser.tailwindDirectives`) : `globals.css` ne sortait plus en erreur de parsing.
+- Production : le bucket R2 doit accepter `PUT` et `GET` depuis l'origine du site (règle CORS), sinon l'envoi de documents échoue.

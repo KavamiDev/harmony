@@ -62,6 +62,8 @@ describe("family and invitation", () => {
       child: { firstName: "Léa", custody: { cycle: "AAAAAAABBBBBBB", anchor: MONDAY } },
     });
     expect(family.child.mailLocal).toBe("lea.martin");
+    expect(family.child.address).toBe("lea.martin@harmony.fr");
+    expect(family.me).toMatchObject({ displayName: "Camille", side: "A" });
   });
 
   it("allows only one family per parent", async () => {

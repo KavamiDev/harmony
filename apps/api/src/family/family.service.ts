@@ -86,10 +86,12 @@ export class FamilyService {
       paidUntil: family.paidUntil,
       ...this.billing.links(family.id),
       members: family.members,
+      me: { userId, displayName: member.displayName, side: member.side },
       child: child && {
         id: child.id,
         firstName: child.firstName,
         mailLocal: child.mailLocal,
+        address: `${child.mailLocal}@${process.env.MAIL_DOMAIN ?? "harmony.fr"}`,
         custody: child.plan && {
           cycle: child.plan.cycle,
           anchor: day(child.plan.anchor),

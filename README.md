@@ -25,39 +25,35 @@ deploys `public/` (or `$DEPLOY_DIR`, after `bun run build` if any). Without them
 
 ## Develop
 
+Monorepo (pnpm + Turborepo): `apps/api` (NestJS, Prisma, Postgres), `apps/web` (Next.js),
+`apps/mail-in` (Cloudflare Email Worker), `packages/domain` (pure rules, shared and tested).
+
 ```bash
-bun install
-supabase start        # local Postgres, Auth, Storage (Docker)
-bun run dev           # http://127.0.0.1:5173
-bun run test          # Vitest: custody cycles, child address, invites, attachments
-bun run test:db       # pgTAP: RLS (family isolation, append-only messages)
-bun run check         # TypeScript
+pnpm install
+docker compose up -d                      # Postgres, Mailpit, S3 stand-in for R2, Redis
+cp apps/api/.env.example apps/api/.env
+pnpm --filter @harmony/api exec prisma migrate deploy
+pnpm --filter @harmony/domain build
+pnpm --filter @harmony/api dev            # http://localhost:4000 (Swagger on /docs)
+pnpm --filter @harmony/web dev            # http://localhost:3000
+pnpm test                                 # domain, Worker, API end-to-end (Docker needed)
+pnpm typecheck && pnpm lint
 ```
+
+- The web app reaches the API through its own `/api/*` rewrite: one origin, first-party cookie.
+- Sign-in codes and notification mails land in Mailpit: http://localhost:58025.
+- Files go from the browser straight to the bucket with signed URLs. In production the R2
+  bucket needs a CORS rule allowing `PUT` and `GET` from the web app's origin.
 
 ### Child's mail (Cloudflare Email Worker)
 
-`workers/mail-in/` receives every mail sent to `<child>.<xxxx>@<domain>`, stores it in
-`mails` and files the accepted attachments in Documents. Logic in `handle.ts` (tested),
-Supabase access in `index.ts` with the service key (Worker secret only).
+`apps/mail-in/` receives every mail sent to `<first name>.<last name>@<domain>`, files the
+accepted attachments in R2 and hands the rest to the API (`/inbound`, `MAIL_IN_SECRET`).
 
-Local test: put `SUPABASE_URL` and `SUPABASE_SECRET_KEY` (from `supabase status`) in
-`workers/mail-in/.dev.vars` (gitignored), then:
+### Stripe
 
-```bash
-bun run mail:dev
-curl -X POST "http://127.0.0.1:8787/cdn-cgi/handler/email?from=school@example.org&to=lea.martin@harmony.fr" --data-binary @mail.eml
-```
-
-### Notifications and calendar feed (Edge Functions)
-
-```bash
-bun run functions:dev   # notify (notification mails), calendar (iCal feed), stripe-webhook
-```
-
-`supabase/functions/.env` (gitignored) holds `NOTIFY_SECRET`, `APP_URL`, `MAIL_FROM` and, locally,
-`MAILPIT_URL=http://supabase_inbucket_harmony:8025`: notification mails then show up in
-Mailpit. In production set `RESEND_API_KEY` instead. The database finds the function through
-`private.config` (`notify_url`, `notify_secret`): after `supabase db reset`, insert the secret
-again so it matches `NOTIFY_SECRET`.
+A Payment Link carries the family id; `POST /stripe/webhook` activates or extends the plan.
+Locally: `stripe listen --forward-to localhost:4000/stripe/webhook`, then put the printed
+secret in `STRIPE_WEBHOOK_SECRET`.
 
 Spec: `docs/SPEC.md` · Later: `docs/LATER.md`
