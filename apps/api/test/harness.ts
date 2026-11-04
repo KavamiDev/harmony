@@ -2,15 +2,36 @@ import { execSync } from "node:child_process";
 import type { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import { PostgreSqlContainer, type StartedPostgreSqlContainer } from "@testcontainers/postgresql";
+import { GenericContainer, type StartedTestContainer, Wait } from "testcontainers";
 import { AppModule } from "../src/app.module";
 import { LoginCodeMailer } from "../src/auth/login-code.mailer";
 import { PrismaService } from "../src/prisma/prisma.service";
 
 export const MAIL_IN_SECRET = "test-mail-in-secret";
 
+/**
+ * An S3 stand-in for Cloudflare R2, with an empty bucket. S3Mock does not check
+ * signatures: the flow is tested here, the signing is the AWS SDK's job.
+ */
+async function startStorage() {
+  const s3 = await new GenericContainer("adobe/s3mock:latest")
+    .withEnvironment({ COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS: "documents" })
+    .withExposedPorts(9090)
+    .withWaitStrategy(Wait.forListeningPorts())
+    .start();
+  Object.assign(process.env, {
+    S3_ENDPOINT: `http://${s3.getHost()}:${s3.getMappedPort(9090)}`,
+    S3_BUCKET: "documents",
+    S3_ACCESS_KEY_ID: "test",
+    S3_SECRET_ACCESS_KEY: "test",
+  });
+  return s3;
+}
+
 // The real application on a real Postgres. Only the outgoing mail is captured.
-export async function startApp() {
+export async function startApp(options: { storage?: boolean } = {}) {
   process.env.MAIL_IN_SECRET = MAIL_IN_SECRET;
+  const storage: StartedTestContainer | null = options.storage ? await startStorage() : null;
   const db: StartedPostgreSqlContainer = await new PostgreSqlContainer(
     "postgres:17-alpine",
   ).start();
@@ -62,6 +83,7 @@ export async function startApp() {
     async stop() {
       await app.close();
       await db.stop();
+      await storage?.stop();
     },
   };
 }

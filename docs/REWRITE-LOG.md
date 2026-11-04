@@ -33,3 +33,9 @@
 - Le Worker a son `package.json` (ESM, `postal-mime`, `@harmony/domain`) et entre dans Turbo. Lignes passées en camelCase, mêmes formes que l'API.
 - Petits partages : `common/page.ts` (pagination) et `common/prisma-errors.ts` (`isDuplicate`).
 - Reste : l'adresse de téléchargement des pièces jointes (URL R2 signée) arrive avec l'étape Documents. `MAIL_IN_SECRET` est à ajouter aux secrets de l'API et du Worker au déploiement.
+- Documents : les fichiers ne passent jamais par l'API. `POST /documents/uploads` signe une URL d'envoi (10 min), le navigateur envoie le fichier à R2, puis `POST /documents` enregistre ce qui est **vraiment** arrivé : taille et type relus dans le bucket (`HeadObject`), refusés et effacés s'ils sortent des règles (`acceptAttachment`, 10 Mo).
+- Une clé d'envoi est sous `<famille>/docs/<uuid>` : impossible d'enregistrer le fichier d'une autre famille (403). `GET /documents/:id/download` signe une URL de lecture (5 min) avec le vrai nom de fichier.
+- CASL : renommer et classer si l'abonnement est actif ; supprimer seulement ce qui n'est pas venu d'un mail (`mailId: null`). Suppression : la ligne d'abord, le fichier ensuite (un fichier orphelin est sans danger, une ligne sans fichier non).
+- R2 via son API S3 (`@aws-sdk/client-s3`, `s3-request-presigner`). Variables : `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`.
+- Tests et dev local : MinIO n'est plus distribué en image publique (essayé : Docker Hub, quay.io, bitnami). Remplacé par `adobe/s3mock`, qui ne vérifie pas les signatures : le parcours est testé ici, la signature est l'affaire du SDK et sera vue contre le vrai R2. Variable de bucket des versions récentes : `COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS`.
+- CASL : la liste des sujets marqués est maintenant générée depuis `SubjectType` ; ajouter un sujet ne coûte plus qu'un mot.

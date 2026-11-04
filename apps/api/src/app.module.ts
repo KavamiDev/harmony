@@ -4,12 +4,14 @@ import { MailModule } from "@nestjs/mail";
 import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 import { AuthModule } from "./auth/auth.module";
 import { CalendarModule } from "./calendar/calendar.module";
+import { DocumentModule } from "./documents/document.module";
 import { FamilyModule } from "./family/family.module";
 import { HealthController } from "./health/health.controller";
 import { mailTransport } from "./mail.config";
 import { ChildMailModule } from "./mails/mail.module";
 import { MessageModule } from "./messages/message.module";
 import { PrismaModule } from "./prisma/prisma.module";
+import { StorageModule } from "./storage/storage.module";
 
 @Module({
   imports: [
@@ -25,6 +27,8 @@ import { PrismaModule } from "./prisma/prisma.module";
     CalendarModule,
     MessageModule,
     ChildMailModule,
+    StorageModule,
+    DocumentModule,
   ],
   controllers: [HealthController],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],

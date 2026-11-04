@@ -14,5 +14,11 @@ services:
   mailpit:
     image: axllent/mailpit:latest
     ports: ["51025:1025", "58025:8025"]
+  # Stands in for Cloudflare R2 (S3 API). Production uses the real bucket.
+  s3:
+    image: adobe/s3mock:latest
+    environment:
+      COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS: harmony-documents
+    ports: ["59090:9090"]
 volumes:
   postgres:
