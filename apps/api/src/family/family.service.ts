@@ -14,6 +14,7 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
+import { BillingService } from "../billing/billing.service";
 import { day } from "../common/day";
 import { isDuplicate } from "../common/prisma-errors";
 import { PrismaService } from "../prisma/prisma.service";
@@ -24,7 +25,10 @@ const MAIL_LOCAL_TRIES = 3;
 
 @Injectable()
 export class FamilyService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly billing: BillingService,
+  ) {}
 
   /** First parent: the family, themself on side A, the child and the custody plan, in one go. */
   async create(userId: string, dto: CreateFamilyDto) {
@@ -80,6 +84,7 @@ export class FamilyService {
       ),
       trialEndsAt: family.trialEndsAt,
       paidUntil: family.paidUntil,
+      ...this.billing.links(family.id),
       members: family.members,
       child: child && {
         id: child.id,

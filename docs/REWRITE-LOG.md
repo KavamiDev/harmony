@@ -57,3 +57,9 @@
 - Adresse de l'enfant : `prenom.nom` (`lea.martin@…`) au lieu de `prenom.<4 caractères au hasard>`. En cas de doublon, le plus petit numéro libre à partir de 2 : `lea.martin2`. `POST /families` demande `childLastName`. Le nom n'est pas stocké à part : il n'existe que dans l'adresse.
 - Risque accepté pour la V1 : l'adresse est devinable. La liste blanche d'expéditeurs (`docs/LATER.md`) devient prioritaire après le lancement.
 - Les anciennes adresses (`lea.k7m2`) restent valides pour le Worker : le motif accepte les deux formes.
+- Démarrage : `src/env.ts`, importé en premier par `main.ts`, charge `.env` s'il existe (`process.loadEnvFile`). `pnpm dev` et `node dist/main.js` marchent sans `--env-file`. Il doit passer avant les autres imports : `mailTransport()` lit l'environnement dès le chargement.
+- Abonnement : même principe qu'en V1, un Payment Link Stripe qui porte l'id de la famille (`client_reference_id`) et un webhook `POST /stripe/webhook`. Signature vérifiée sur les octets exacts reçus (`rawBody: true`), sans SDK. `checkout.session.completed` active la famille pour un an et un jour, `invoice.paid` (renouvellement) prolonge par client Stripe.
+- `GET /families/me` donne `paymentUrl` (lien de paiement de la famille) et `portalUrl` (portail client Stripe, pour gérer ou résilier).
+- Une famille supprimée arrête de payer : ses abonnements Stripe sont résiliés par l'API de Stripe si `STRIPE_SECRET_KEY` est défini, sinon un avertissement dans les logs. Ce chemin n'est pas testé contre le vrai Stripe.
+- Paiement pour une famille déjà supprimée : 200 sans rien faire, pour que Stripe ne réessaie pas.
+- Variables : `STRIPE_PAYMENT_LINK`, `STRIPE_PORTAL_URL`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_SECRET_KEY`.

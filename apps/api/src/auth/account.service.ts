@@ -1,5 +1,6 @@
 import { SignInService } from "@nestjs/authentication";
 import { Injectable, Logger } from "@nestjs/common";
+import { BillingService } from "../billing/billing.service";
 import { PrismaService } from "../prisma/prisma.service";
 import { StorageService } from "../storage/storage.service";
 
@@ -15,19 +16,22 @@ export class AccountService {
     private readonly prisma: PrismaService,
     private readonly signIn: SignInService,
     private readonly storage: StorageService,
+    private readonly billing: BillingService,
   ) {}
 
   async delete(userId: string) {
     const deletedFamily = await this.prisma.$transaction(async (tx) => {
       const member = await tx.member.findUnique({ where: { userId } });
-      let familyGone: string | null = null;
+      let familyGone: { id: string; stripeCustomerId: string | null } | null = null;
       if (member) {
         const others = await tx.member.count({
           where: { familyId: member.familyId, userId: { not: userId } },
         });
         if (others === 0) {
-          await tx.family.delete({ where: { id: member.familyId } });
-          familyGone = member.familyId;
+          familyGone = await tx.family.delete({
+            where: { id: member.familyId },
+            select: { id: true, stripeCustomerId: true },
+          });
         } else {
           // Nobody would ever answer these, or the answer would reach nobody.
           await tx.custodyChange.updateMany({
@@ -45,7 +49,19 @@ export class AccountService {
       return familyGone;
     });
     await this.signIn.signOut();
-    if (deletedFamily) await this.removeFiles(deletedFamily);
+    if (deletedFamily) {
+      await this.removeFiles(deletedFamily.id);
+      if (deletedFamily.stripeCustomerId) await this.stopPaying(deletedFamily.stripeCustomerId);
+    }
+  }
+
+  /** The family is gone already: a failure here is logged, never shown as a failed deletion. */
+  private async stopPaying(customerId: string) {
+    try {
+      await this.billing.cancelSubscriptions(customerId);
+    } catch (error) {
+      this.logger.error(`subscription of ${customerId} not cancelled: ${error}`);
+    }
   }
 
   /** After the commit: a file left behind is harmless, a row without its file is not. */

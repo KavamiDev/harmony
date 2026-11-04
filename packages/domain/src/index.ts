@@ -9,4 +9,5 @@ export * from "./invite";
 export * from "./login-code";
 export * from "./mail-address";
 export * from "./notification-mail";
+export * from "./stripe";
 export * from "./subscription";

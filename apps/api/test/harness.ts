@@ -11,6 +11,7 @@ import { PrismaService } from "../src/prisma/prisma.service";
 import { StorageService } from "../src/storage/storage.service";
 
 export const MAIL_IN_SECRET = "test-mail-in-secret";
+export const STRIPE_WEBHOOK_SECRET = "whsec_test";
 
 /**
  * An S3 stand-in for Cloudflare R2, with an empty bucket. S3Mock does not check
@@ -33,7 +34,11 @@ async function startStorage() {
 
 // The real application on a real Postgres. Only the outgoing mail is captured.
 export async function startApp(options: { storage?: boolean } = {}) {
-  process.env.MAIL_IN_SECRET = MAIL_IN_SECRET;
+  Object.assign(process.env, {
+    MAIL_IN_SECRET,
+    STRIPE_WEBHOOK_SECRET,
+    STRIPE_PAYMENT_LINK: "https://buy.stripe.com/test_harmony",
+  });
   const storage: StartedTestContainer | null = options.storage ? await startStorage() : null;
   const db: StartedPostgreSqlContainer = await new PostgreSqlContainer(
     "postgres:17-alpine",
@@ -55,7 +60,7 @@ export async function startApp(options: { storage?: boolean } = {}) {
       },
     })
     .compile();
-  const app: INestApplication = moduleRef.createNestApplication();
+  const app: INestApplication = moduleRef.createNestApplication({ rawBody: true });
   await app.listen(0);
   const base = await app.getUrl();
   process.env.API_URL = base; // links handed out by the API (calendar feed) point here

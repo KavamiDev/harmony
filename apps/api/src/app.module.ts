@@ -3,6 +3,7 @@ import { APP_GUARD } from "@nestjs/core";
 import { MailModule } from "@nestjs/mail";
 import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 import { AuthModule } from "./auth/auth.module";
+import { BillingModule } from "./billing/billing.module";
 import { CalendarModule } from "./calendar/calendar.module";
 import { DocumentModule } from "./documents/document.module";
 import { FamilyModule } from "./family/family.module";
@@ -24,6 +25,7 @@ import { StorageModule } from "./storage/storage.module";
     }),
     PrismaModule,
     NotificationModule,
+    BillingModule,
     AuthModule,
     FamilyModule,
     CalendarModule,
