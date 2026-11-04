@@ -10,6 +10,7 @@ import { HealthController } from "./health/health.controller";
 import { mailTransport } from "./mail.config";
 import { ChildMailModule } from "./mails/mail.module";
 import { MessageModule } from "./messages/message.module";
+import { NotificationModule } from "./notifications/notification.module";
 import { PrismaModule } from "./prisma/prisma.module";
 import { StorageModule } from "./storage/storage.module";
 
@@ -22,6 +23,7 @@ import { StorageModule } from "./storage/storage.module";
       from: process.env.MAIL_FROM ?? "Harmony <no-reply@harmony.local>",
     }),
     PrismaModule,
+    NotificationModule,
     AuthModule,
     FamilyModule,
     CalendarModule,

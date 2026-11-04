@@ -3,6 +3,7 @@ import type { PageDto } from "../common/page";
 import { isDuplicate } from "../common/prisma-errors";
 import { authorize } from "../family/ability";
 import type { MemberContext } from "../family/member.service";
+import { NotificationOutbox } from "../notifications/notification.outbox";
 import { PrismaService } from "../prisma/prisma.service";
 import type { InboundDocumentDto, InboundMailDto } from "./mail.schemas";
 
@@ -12,7 +13,10 @@ import type { InboundDocumentDto, InboundMailDto } from "./mail.schemas";
  */
 @Injectable()
 export class MailService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly notifications: NotificationOutbox,
+  ) {}
 
   async findChild(mailLocal: string) {
     const child = await this.prisma.child.findUnique({
@@ -28,10 +32,19 @@ export class MailService {
     const child = await this.prisma.child.findUnique({ where: { id: dto.childId } });
     if (!child) throw new NotFoundException();
     try {
-      const mail = await this.prisma.mail.create({
-        data: { ...dto, familyId: child.familyId },
-        select: { id: true },
+      const mail = await this.prisma.$transaction(async (tx) => {
+        const saved = await tx.mail.create({
+          data: { ...dto, familyId: child.familyId },
+          select: { id: true },
+        });
+        await this.notifications.queue(tx, {
+          familyId: child.familyId,
+          kind: "MAIL",
+          refId: saved.id,
+        });
+        return saved;
       });
+      this.notifications.flush();
       return mail;
     } catch (error) {
       if (isDuplicate(error)) return { id: null };

@@ -46,8 +46,9 @@ model User {
   email     String   @unique
   createdAt DateTime @default(now())
 
-  member   Member?
-  sessions Session[]
+  member        Member?
+  sessions      Session[]
+  notifications Notification[]
 }
 
 // A pending sign-in. One per address: asking again replaces the previous code.
@@ -79,14 +80,15 @@ model Family {
   paidUntil        DateTime?
   stripeCustomerId String?   @unique
 
-  members   Member[]
-  invites   Invite[]
-  children  Child[]
-  changes   CustodyChange[]
-  events    Event[]
-  messages  Message[]
-  mails     Mail[]
-  documents Document[]
+  members       Member[]
+  invites       Invite[]
+  children      Child[]
+  changes       CustodyChange[]
+  events        Event[]
+  messages      Message[]
+  mails         Mail[]
+  documents     Document[]
+  notifications Notification[]
 }
 
 model Member {
@@ -231,15 +233,24 @@ model Document {
   @@index([familyId, createdAt(sort: Desc)])
 }
 
+// Outbox of notification mails, written in the same transaction as what they announce.
 model Notification {
   id        String           @id @default(uuid()) @db.Uuid
+  familyId  String           @db.Uuid
   recipient String           @db.Uuid
   kind      NotificationKind
   refId     String           @db.Uuid
   createdAt DateTime         @default(now())
+  claimedAt DateTime?
   sentAt    DateTime?
+  skipped   String? // "throttled" or "gone": marked sent, no mail
+  attempts  Int              @default(0)
+
+  family Family @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [recipient], references: [id], onDelete: Cascade)
 
   @@unique([recipient, kind, refId])
+  @@index([sentAt, createdAt])
 }
 
 model CalendarFeed {

@@ -3,6 +3,7 @@ import type { PageDto } from "../common/page";
 import { authorizeCreate } from "../family/ability";
 import type { MemberContext } from "../family/member.service";
 import type { Message } from "../generated/prisma/client";
+import { NotificationOutbox } from "../notifications/notification.outbox";
 import { PrismaService } from "../prisma/prisma.service";
 import { MessageFeed } from "./message-feed";
 
@@ -14,6 +15,7 @@ export class MessageService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly feed: MessageFeed,
+    private readonly notifications: NotificationOutbox,
   ) {}
 
   /** The latest messages before a date, oldest first. */
@@ -35,11 +37,21 @@ export class MessageService {
   async post(member: MemberContext, body: string) {
     authorizeCreate(member.ability, "Message");
     const [message, authors] = await Promise.all([
-      this.prisma.message.create({
-        data: { familyId: member.familyId, authorId: member.userId, body },
+      this.prisma.$transaction(async (tx) => {
+        const saved = await tx.message.create({
+          data: { familyId: member.familyId, authorId: member.userId, body },
+        });
+        await this.notifications.queue(tx, {
+          familyId: member.familyId,
+          kind: "MESSAGE",
+          refId: saved.id,
+          except: member.userId,
+        });
+        return saved;
       }),
       this.authorsOf(member.familyId),
     ]);
+    this.notifications.flush();
     const shown = toMessage(message, authors);
     this.feed.publish(member.familyId, shown);
     return shown;

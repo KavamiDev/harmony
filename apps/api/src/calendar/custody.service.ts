@@ -4,6 +4,7 @@ import { day, dayOrNull } from "../common/day";
 import { authorize, authorizeCreate } from "../family/ability";
 import type { MemberContext } from "../family/member.service";
 import type { CustodyChange, Prisma } from "../generated/prisma/client";
+import { NotificationOutbox } from "../notifications/notification.outbox";
 import { PrismaService } from "../prisma/prisma.service";
 import type { ChangeDto, DayRangeDto } from "./calendar.schemas";
 
@@ -32,7 +33,10 @@ const toChange = (c: CustodyChange) => ({
  */
 @Injectable()
 export class CustodyService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly notifications: NotificationOutbox,
+  ) {}
 
   /** Who has the child each day: the cycle, then accepted one-off changes on top. */
   async days(member: MemberContext, range: DayRangeDto) {
@@ -87,8 +91,16 @@ export class CustodyService {
     const change = await this.prisma.$transaction(async (tx) => {
       const saved = await tx.custodyChange.create({ data });
       if (alone) await this.apply(tx, saved);
+      else
+        await this.notifications.queue(tx, {
+          familyId: member.familyId,
+          kind: "CHANGE",
+          refId: saved.id,
+          except: member.userId,
+        });
       return saved;
     });
+    this.notifications.flush();
     return toChange(change);
   }
 
@@ -103,8 +115,16 @@ export class CustodyService {
         decidedAt: new Date(),
       });
       if (accept) await this.apply(tx, saved);
+      if (saved.proposedBy)
+        await this.notifications.queue(tx, {
+          familyId: member.familyId,
+          kind: "CHANGE_ANSWERED",
+          refId: saved.id,
+          only: saved.proposedBy,
+        });
       return saved;
     });
+    this.notifications.flush();
     return toChange(decided);
   }
 

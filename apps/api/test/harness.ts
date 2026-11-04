@@ -5,6 +5,8 @@ import { PostgreSqlContainer, type StartedPostgreSqlContainer } from "@testconta
 import { GenericContainer, type StartedTestContainer, Wait } from "testcontainers";
 import { AppModule } from "../src/app.module";
 import { LoginCodeMailer } from "../src/auth/login-code.mailer";
+import { type NoticeMail, NotificationMailer } from "../src/notifications/notification.mailer";
+import { NotificationSender } from "../src/notifications/notification.sender";
 import { PrismaService } from "../src/prisma/prisma.service";
 
 export const MAIL_IN_SECRET = "test-mail-in-secret";
@@ -39,9 +41,18 @@ export async function startApp(options: { storage?: boolean } = {}) {
   execSync("pnpm exec prisma migrate deploy", { env: process.env, stdio: "pipe" });
 
   const sent = new Map<string, string>();
+  const notices: (NoticeMail & { to: string })[] = [];
+  const mailDown = { on: false };
   const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(LoginCodeMailer)
     .useValue({ send: async (to: string, code: string) => sent.set(to, code) })
+    .overrideProvider(NotificationMailer)
+    .useValue({
+      send: async (to: string, mail: NoticeMail) => {
+        if (mailDown.on) throw new Error("mail provider down");
+        notices.push({ to, ...mail });
+      },
+    })
     .compile();
   const app: INestApplication = moduleRef.createNestApplication();
   await app.listen(0);
@@ -67,7 +78,13 @@ export async function startApp(options: { storage?: boolean } = {}) {
   return {
     base,
     sent,
+    /** Notification mails, in the order they were sent (asynchronously, after the request). */
+    notices,
+    /** While on, every notification mail fails as if the provider were down. */
+    mailDown,
     prisma: app.get(PrismaService),
+    /** What the one-minute sweep does, without waiting for it. */
+    wakeNotifications: () => app.get(NotificationSender).wake(),
     call,
     get: (path: string, cookie?: string) => call("GET", path, undefined, cookie),
     post: (path: string, body: unknown = {}, cookie?: string) => call("POST", path, body, cookie),
