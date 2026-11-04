@@ -54,3 +54,6 @@
 - Bug évité : un invité prenait toujours le côté B. Après le départ du parent A, le parent suivant aurait reçu « Famille complète ». Il prend maintenant le côté libre.
 - Pièces jointes des mails : ce sont des lignes `Document`, donc `GET /documents/:id/download` les sert déjà. Rien à ajouter.
 - Reste à faire avec Stripe : arrêter l'abonnement quand la famille est supprimée.
+- Adresse de l'enfant : `prenom.nom` (`lea.martin@…`) au lieu de `prenom.<4 caractères au hasard>`. En cas de doublon, le plus petit numéro libre à partir de 2 : `lea.martin2`. `POST /families` demande `childLastName`. Le nom n'est pas stocké à part : il n'existe que dans l'adresse.
+- Risque accepté pour la V1 : l'adresse est devinable. La liste blanche d'expéditeurs (`docs/LATER.md`) devient prioritaire après le lancement.
+- Les anciennes adresses (`lea.k7m2`) restent valides pour le Worker : le motif accepte les deux formes.

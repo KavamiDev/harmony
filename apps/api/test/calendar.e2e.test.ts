@@ -6,6 +6,7 @@ const ALTERNATE = "AAAAAAABBBBBBB";
 const family = (displayName: string) => ({
   displayName,
   childFirstName: "Léa",
+  childLastName: "Martin",
   cycle: ALTERNATE,
   anchor: MONDAY,
 });

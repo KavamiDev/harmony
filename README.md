@@ -45,7 +45,7 @@ Local test: put `SUPABASE_URL` and `SUPABASE_SECRET_KEY` (from `supabase status`
 
 ```bash
 bun run mail:dev
-curl -X POST "http://127.0.0.1:8787/cdn-cgi/handler/email?from=school@example.org&to=lea.xxxx@harmony.fr" --data-binary @mail.eml
+curl -X POST "http://127.0.0.1:8787/cdn-cgi/handler/email?from=school@example.org&to=lea.martin@harmony.fr" --data-binary @mail.eml
 ```
 
 ### Notifications and calendar feed (Edge Functions)

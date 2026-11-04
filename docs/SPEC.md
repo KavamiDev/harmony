@@ -3,7 +3,7 @@
 ## 1. Ce que c'est
 
 Une web app pour les parents séparés qui organisent la vie de leur enfant.
-Le cœur : **une adresse mail pour l'enfant** (`lea.k7m2@<domaine>`). L'école, le médecin,
+Le cœur : **une adresse mail pour l'enfant** (`lea.martin@<domaine>`). L'école, le médecin,
 le club écrivent à cette adresse, et **les deux parents reçoivent tout**, au même endroit.
 Autour : un calendrier de garde, une messagerie entre parents et un espace documents.
 
@@ -57,9 +57,11 @@ Hors V1 : voir `docs/LATER.md`.
 
   `custodyOn(plan, date)` → `"A" | "B"`, `custodyRange(plan, from, to)` → jours.
   Les dates sont des jours calendaires (`YYYY-MM-DD`), sans fuseau.
-- **Adresse de l'enfant** : `<prénom normalisé>.<4 caractères>`. Minuscules, sans accents ni
-  espaces, caractères `a-z0-9`, 2 à 20 lettres pour le prénom. Le suffixe utilise un alphabet
-  sans caractères ambigus (`abcdefghjkmnpqrstuvwxyz23456789`). Unique en base.
+- **Adresse de l'enfant** : `<prénom>.<nom>`, par exemple `lea.martin`. Minuscules, sans
+  accents ni espaces, caractères `a-z0-9`, 2 à 20 caractères pour chaque nom. Si l'adresse est
+  déjà prise (frère, sœur, homonyme), un numéro suit : `lea.martin2`, `lea.martin3`… Unique
+  en base. L'adresse est devinable : risque accepté pour la V1, la liste blanche d'expéditeurs
+  viendra après (voir `docs/LATER.md`).
 - **Invitation** : jeton aléatoire de 128 bits encodé en base64url, stocké **haché**
   (SHA-256). Valable 7 jours, un seul usage, 2 parents maximum par famille.
 - **Pièces jointes** : PDF, images (JPEG, PNG, HEIC, WebP), Word, Excel, texte.
@@ -119,8 +121,9 @@ Fonction `is_member(family_id)` en `security definer`, utilisée par toutes les 
 
 ## 7. Données personnelles
 
-- Hébergement UE uniquement. Données de mineurs : collecte minimale (prénom, pas de nom
-  de famille ni de date de naissance en V1).
+- Hébergement UE uniquement. Données de mineurs : collecte minimale (prénom, pas de date
+  de naissance en V1). Le nom de famille sert seulement à former l'adresse : il n'est pas
+  gardé à part.
 - **Pas de documents médicaux en V1.** Héberger des données de santé peut exiger un
   hébergeur certifié HDS en France. L'interface le dit, et la catégorie n'existe pas.
 - Page « Confidentialité » : quelles données, où, combien de temps, comment tout supprimer.

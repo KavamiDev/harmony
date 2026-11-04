@@ -1,4 +1,4 @@
-// What happens when a mail reaches lea.k7m2@<domain>. Pure logic: storage is injected.
+// What happens when a mail reaches lea.martin@<domain>. Pure logic: storage is injected.
 
 import { acceptAttachment, recipientLocal, safeFileName } from "@harmony/domain";
 import PostalMime from "postal-mime";

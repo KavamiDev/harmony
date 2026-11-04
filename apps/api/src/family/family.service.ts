@@ -2,8 +2,9 @@ import {
   hashToken,
   INVITE_DAYS,
   inviteStatus,
-  makeMailLocal,
+  mailLocalBase,
   newInviteToken,
+  nextMailLocal,
   planStatus,
   trialEnd,
 } from "@harmony/domain";
@@ -27,8 +28,10 @@ export class FamilyService {
 
   /** First parent: the family, themself on side A, the child and the custody plan, in one go. */
   async create(userId: string, dto: CreateFamilyDto) {
+    const base = mailLocalBase(dto.childFirstName, dto.childLastName) as string; // checked by the schema
     for (let attempt = 1; ; attempt++) {
       if (await this.findMember(userId)) throw new ConflictException(ALREADY_IN_FAMILY);
+      const mailLocal = await this.freeMailLocal(base);
       try {
         return await this.prisma.family.create({
           data: {
@@ -38,7 +41,7 @@ export class FamilyService {
             children: {
               create: {
                 firstName: dto.childFirstName,
-                mailLocal: makeMailLocal(dto.childFirstName) as string, // checked by the schema
+                mailLocal,
                 plan: {
                   create: { cycle: dto.cycle, anchor: new Date(dto.anchor), handoverTime: "18:00" },
                 },
@@ -48,7 +51,7 @@ export class FamilyService {
           select: { id: true },
         });
       } catch (error) {
-        // Another family took the same child address: draw a new suffix.
+        // Another family took the same address in the meantime: take the next number.
         if (!isDuplicate(error) || attempt === MAIL_LOCAL_TRIES) throw error;
       }
     }
@@ -152,6 +155,18 @@ export class FamilyService {
       throw error;
     }
     return { familyId: invite.familyId };
+  }
+
+  /** lea.martin, or lea.martin2, lea.martin3… when brothers, sisters or namesakes came first. */
+  private async freeMailLocal(base: string) {
+    const taken = await this.prisma.child.findMany({
+      where: { mailLocal: { startsWith: base } },
+      select: { mailLocal: true },
+    });
+    return nextMailLocal(
+      base,
+      taken.map((c) => c.mailLocal),
+    );
   }
 
   private findMember(userId: string) {

@@ -5,6 +5,7 @@ const MONDAY = "2026-11-02";
 const newFamily = {
   displayName: "Camille",
   childFirstName: "Léa",
+  childLastName: "Martin",
   cycle: "AAAAAAABBBBBBB",
   anchor: MONDAY,
 };
@@ -42,6 +43,13 @@ describe("family and invitation", () => {
     expect(res.status).toBe(400);
   });
 
+  it("needs the child's last name, for the address", async () => {
+    const { childLastName: _, ...withoutLastName } = newFamily;
+    expect((await t.post("/families", withoutLastName, camille)).status).toBe(400);
+    const unusable = { ...newFamily, childLastName: "李" };
+    expect((await t.post("/families", unusable, camille)).status).toBe(400);
+  });
+
   it("creates the family, the child's address and the custody plan in one go", async () => {
     const res = await t.post("/families", newFamily, camille);
     expect(res.status).toBe(201);
@@ -53,7 +61,7 @@ describe("family and invitation", () => {
       members: [{ displayName: "Camille", side: "A" }],
       child: { firstName: "Léa", custody: { cycle: "AAAAAAABBBBBBB", anchor: MONDAY } },
     });
-    expect(family.child.mailLocal).toMatch(/^lea\.[a-z2-9]{4}$/);
+    expect(family.child.mailLocal).toBe("lea.martin");
   });
 
   it("allows only one family per parent", async () => {
@@ -95,6 +103,11 @@ describe("family and invitation", () => {
     const token = await inviteFrom(alex);
     await t.prisma.invite.updateMany({ data: { expiresAt: new Date(Date.now() - 1000) } });
     expect((await (await t.get(`/invites/${token}`)).json()).status).toBe("expired");
+  });
+
+  it("gives a namesake the next free address", async () => {
+    // Alex's family above also has a Léa Martin.
+    expect((await (await t.get("/families/me", alex)).json()).child.mailLocal).toBe("lea.martin2");
   });
 
   it("knows nothing about an unknown invite", async () => {

@@ -1,9 +1,10 @@
-// The child's address: <first name>.<4 chars>, e.g. lea.k7m2@<domain>.
+// The child's address: <first name>.<last name>, e.g. lea.martin@<domain>.
+// When it is taken, a number follows: lea.martin2, lea.martin3…
 
-const SUFFIX_ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789"; // no 0, 1, i, l, o
-const LOCAL = /^[a-z0-9]{2,20}\.[abcdefghjkmnpqrstuvwxyz23456789]{4}$/;
+const LOCAL = /^[a-z0-9]{2,20}\.[a-z0-9]{2,24}$/;
 
-export function normalizeFirstName(name: string): string | null {
+/** Lowercase ASCII letters and digits only: "Chloé-Marie" → "chloemarie". */
+export function normalizeName(name: string): string | null {
   const n = name
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")
@@ -13,19 +14,20 @@ export function normalizeFirstName(name: string): string | null {
   return n.length >= 2 ? n : null;
 }
 
-const cryptoRandom = () => crypto.getRandomValues(new Uint32Array(1))[0]! / 2 ** 32;
+/** "Léa", "Martin" → "lea.martin", or null when a name has no usable letters. */
+export function mailLocalBase(firstName: string, lastName: string): string | null {
+  const first = normalizeName(firstName);
+  const last = normalizeName(lastName);
+  return first && last ? `${first}.${last}` : null;
+}
 
-export function makeMailLocal(
-  firstName: string,
-  random: () => number = cryptoRandom,
-): string | null {
-  const name = normalizeFirstName(firstName);
-  if (!name) return null;
-  const suffix = Array.from(
-    { length: 4 },
-    () => SUFFIX_ALPHABET[Math.floor(random() * SUFFIX_ALPHABET.length)],
-  ).join("");
-  return `${name}.${suffix}`;
+/** The base itself if free, otherwise the base followed by the smallest free number from 2. */
+export function nextMailLocal(base: string, taken: Iterable<string>): string {
+  const used = new Set(taken);
+  if (!used.has(base)) return base;
+  let n = 2;
+  while (used.has(`${base}${n}`)) n++;
+  return `${base}${n}`;
 }
 
 export const isMailLocal = (s: string) => LOCAL.test(s);

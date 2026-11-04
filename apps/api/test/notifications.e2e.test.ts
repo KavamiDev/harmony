@@ -4,6 +4,7 @@ import { MAIL_IN_SECRET, startApp, type TestApp } from "./harness";
 const family = (displayName: string) => ({
   displayName,
   childFirstName: "Léa",
+  childLastName: "Martin",
   cycle: "AAAAAAABBBBBBB",
   anchor: "2026-11-02",
 });

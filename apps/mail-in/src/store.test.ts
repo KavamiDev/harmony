@@ -21,11 +21,11 @@ function fakeApi(status: number, body: unknown = {}) {
 describe("apiStore", () => {
   it("authenticates every call with the shared secret", async () => {
     const api = fakeApi(200, { id: "c1", familyId: "f1" });
-    expect(await apiStore(env(), api.http).findChild("lea.k7m2")).toEqual({
+    expect(await apiStore(env(), api.http).findChild("lea.martin")).toEqual({
       id: "c1",
       familyId: "f1",
     });
-    expect(api.calls[0]?.url).toBe("https://api.test/inbound/children/lea.k7m2");
+    expect(api.calls[0]?.url).toBe("https://api.test/inbound/children/lea.martin");
     expect(new Headers(api.calls[0]?.init.headers).get("authorization")).toBe("Bearer s3cret");
   });
 

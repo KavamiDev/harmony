@@ -1,42 +1,57 @@
 import { describe, expect, it } from "vitest";
-import { isMailLocal, makeMailLocal, normalizeFirstName, recipientLocal } from "./mail-address";
+import {
+  isMailLocal,
+  mailLocalBase,
+  nextMailLocal,
+  normalizeName,
+  recipientLocal,
+} from "./mail-address";
 
-describe("normalizeFirstName", () => {
+describe("normalizeName", () => {
   it.each([
     ["Léa", "lea"],
     ["  Chloé-Marie ", "chloemarie"],
     ["Noé", "noe"],
     ["Zoë", "zoe"],
     ["Jean Baptiste", "jeanbaptiste"],
+    ["Le Floc'h", "lefloch"],
     ["Maximilien-Alexandre-Philippe", "maximilienalexandrep"],
-  ])("%j → %j", (input, out) => expect(normalizeFirstName(input)).toBe(out));
+  ])("%j → %j", (input, out) => expect(normalizeName(input)).toBe(out));
 
   it.each(["", "  ", "é", "!!", "李"])("rejects %j", (input) =>
-    expect(normalizeFirstName(input)).toBeNull(),
+    expect(normalizeName(input)).toBeNull(),
   );
 });
 
-describe("makeMailLocal", () => {
-  it("adds a 4-char suffix without ambiguous characters", () => {
-    const local = makeMailLocal("Léa", () => 0);
-    expect(local).toBe("lea.aaaa");
-    const r = makeMailLocal("Léa");
-    expect(r).toMatch(/^lea\.[abcdefghjkmnpqrstuvwxyz23456789]{4}$/);
+describe("mailLocalBase", () => {
+  it("joins first and last name with a dot", () => {
+    expect(mailLocalBase("Léa", "Martin")).toBe("lea.martin");
+    expect(mailLocalBase("Jean Baptiste", "Dupont-Moreau")).toBe("jeanbaptiste.dupontmoreau");
   });
-  it("never uses 0, 1, i, l, o", () => {
-    for (let i = 0; i < 200; i++)
-      expect(makeMailLocal("tom")!.split(".")[1]).not.toMatch(/[01ilo]/);
+  it("returns null when a name is unusable", () => {
+    expect(mailLocalBase("!!", "Martin")).toBeNull();
+    expect(mailLocalBase("Léa", "李")).toBeNull();
   });
-  it("returns null for an unusable first name", () => {
-    expect(makeMailLocal("!!")).toBeNull();
+});
+
+describe("nextMailLocal", () => {
+  it("keeps the base when it is free", () => {
+    expect(nextMailLocal("lea.martin", ["lea.martinez", "tom.martin"])).toBe("lea.martin");
+  });
+  it("adds the smallest free number from 2", () => {
+    expect(nextMailLocal("lea.martin", ["lea.martin"])).toBe("lea.martin2");
+    expect(nextMailLocal("lea.martin", ["lea.martin", "lea.martin2", "lea.martin4"])).toBe(
+      "lea.martin3",
+    );
   });
 });
 
 describe("isMailLocal", () => {
-  it.each(["lea.k7m2", "jeanbaptiste.abcd", "li.zz22"])("accepts %s", (s) =>
-    expect(isMailLocal(s)).toBe(true),
+  it.each(["lea.martin", "lea.martin2", "jeanbaptiste.dupontmoreau", "li.wu", "lea.k7m2"])(
+    "accepts %s",
+    (s) => expect(isMailLocal(s)).toBe(true),
   );
-  it.each(["lea", "lea.k7m", "lea.k7m22", "Lea.k7m2", "l.k7m2", "lea.k0m2", "lea_k7m2"])(
+  it.each(["lea", "lea.m", "Lea.martin", "l.martin", "lea_martin", "lea.martin.2", ".martin"])(
     "rejects %s",
     (s) => expect(isMailLocal(s)).toBe(false),
   );
@@ -44,11 +59,13 @@ describe("isMailLocal", () => {
 
 describe("recipientLocal", () => {
   it("extracts the local part for our domain, case-insensitive", () => {
-    expect(recipientLocal("Lea.K7M2@Harmony.example", "harmony.example")).toBe("lea.k7m2");
-    expect(recipientLocal("<lea.k7m2@harmony.example>", "harmony.example")).toBe("lea.k7m2");
+    expect(recipientLocal("Lea.Martin@Harmony.example", "harmony.example")).toBe("lea.martin");
+    expect(recipientLocal("<lea.martin2@harmony.example>", "harmony.example")).toBe(
+      "lea.martin2",
+    );
   });
   it("refuses other domains or malformed locals", () => {
-    expect(recipientLocal("lea.k7m2@evil.example", "harmony.example")).toBeNull();
+    expect(recipientLocal("lea.martin@evil.example", "harmony.example")).toBeNull();
     expect(recipientLocal("admin@harmony.example", "harmony.example")).toBeNull();
     expect(recipientLocal("not an address", "harmony.example")).toBeNull();
   });

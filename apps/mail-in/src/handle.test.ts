@@ -7,7 +7,7 @@ const mime = (headers: string, body: string) =>
 
 const SCHOOL = mime(
   `From: "Ecole Jules-Verne" <secretariat@ecole.example>
-To: Lea <lea.k7m2@harmony.fr>
+To: Lea <lea.martin@harmony.fr>
 Subject: =?UTF-8?Q?Sortie_au_mus=C3=A9e?=
 Message-ID: <abc@ecole.example>`,
   `Content-Type: multipart/mixed; boundary="b1"
@@ -34,7 +34,7 @@ TVqQAAMAAAAEAAAA
 
 function fakeStore(
   children: Record<string, { id: string; familyId: string }> = {
-    "lea.k7m2": { id: "c1", familyId: "f1" },
+    "lea.martin": { id: "c1", familyId: "f1" },
   },
 ) {
   const mails: MailRow[] = [];
@@ -62,7 +62,7 @@ describe("handleMail", () => {
     const s = fakeStore();
     const r = await handleMail({
       raw: SCHOOL,
-      to: "lea.k7m2@harmony.fr",
+      to: "lea.martin@harmony.fr",
       domain: DOMAIN,
       store: s.store,
     });
@@ -101,7 +101,7 @@ describe("handleMail", () => {
     expect(
       await handleMail({
         raw: SCHOOL,
-        to: "lea.k7m2@evil.example",
+        to: "lea.martin@evil.example",
         domain: DOMAIN,
         store: s.store,
       }),
@@ -111,33 +111,33 @@ describe("handleMail", () => {
 
   it("ignores a second delivery of the same mail", async () => {
     const s = fakeStore();
-    await handleMail({ raw: SCHOOL, to: "lea.k7m2@harmony.fr", domain: DOMAIN, store: s.store });
+    await handleMail({ raw: SCHOOL, to: "lea.martin@harmony.fr", domain: DOMAIN, store: s.store });
     expect(
-      await handleMail({ raw: SCHOOL, to: "lea.k7m2@harmony.fr", domain: DOMAIN, store: s.store }),
+      await handleMail({ raw: SCHOOL, to: "lea.martin@harmony.fr", domain: DOMAIN, store: s.store }),
     ).toEqual({ status: "duplicate" });
     expect(s.uploads).toHaveLength(1);
   });
 
   it("uses a stable hash when the Message-ID is missing", async () => {
     const raw = mime(
-      `From: a@b.example\nTo: lea.k7m2@harmony.fr\nSubject: Sans id`,
+      `From: a@b.example\nTo: lea.martin@harmony.fr\nSubject: Sans id`,
       `Content-Type: text/plain\n\nCoucou`,
     );
     const s = fakeStore();
-    await handleMail({ raw, to: "lea.k7m2@harmony.fr", domain: DOMAIN, store: s.store });
+    await handleMail({ raw, to: "lea.martin@harmony.fr", domain: DOMAIN, store: s.store });
     expect(
-      await handleMail({ raw, to: "lea.k7m2@harmony.fr", domain: DOMAIN, store: s.store }),
+      await handleMail({ raw, to: "lea.martin@harmony.fr", domain: DOMAIN, store: s.store }),
     ).toEqual({ status: "duplicate" });
     expect(String(s.mails[0]?.messageId)).toMatch(/^sha256:[0-9a-f]{64}$/);
   });
 
   it("turns an HTML-only mail into text", async () => {
     const raw = mime(
-      `From: club@foot.example\nTo: lea.k7m2@harmony.fr\nSubject: Entrainement\nMessage-ID: <h@foot>`,
+      `From: club@foot.example\nTo: lea.martin@harmony.fr\nSubject: Entrainement\nMessage-ID: <h@foot>`,
       `Content-Type: text/html; charset=utf-8\n\n<html><style>p{color:red}</style><p>Entra&icirc;nement <b>d&eacute;cal&eacute;</b></p><p>&agrave; 17&nbsp;h 30<br>Merci</p><img src="https://track.example/p.gif"></html>`,
     );
     const s = fakeStore();
-    await handleMail({ raw, to: "lea.k7m2@harmony.fr", domain: DOMAIN, store: s.store });
+    await handleMail({ raw, to: "lea.martin@harmony.fr", domain: DOMAIN, store: s.store });
     expect(s.mails[0]?.text).toBe("Entraînement décalé\nà 17 h 30\nMerci");
   });
 });
