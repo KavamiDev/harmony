@@ -4,6 +4,7 @@ export * from "./calendar";
 export * from "./change-text";
 export * from "./custody";
 export * from "./dates";
+export * from "./ical";
 export * from "./invite";
 export * from "./login-code";
 export * from "./mail-address";

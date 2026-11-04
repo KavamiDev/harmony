@@ -45,3 +45,12 @@
 - Le texte des mails (`buildEmail`, `isThrottled`) passe dans `packages/domain`. La description d'un changement reprend `describeChange` : un nouveau rythme est maintenant décrit (« Nouveau rythme : … ») au lieu d'un texte fixe.
 - Réglages : `GET/PATCH /families/me/notifications` (`mail`, `message`, `change`). Permis en lecture seule : ce sont les réglages du parent, pas des données de la famille.
 - Lien des mails : `WEB_URL` (`/app/mails`, `/app/messages`, `/app/calendrier`, `/app/reglages`) : le front Next devra garder ces chemins.
+- Agenda : `POST /calendar-feed` donne un lien privé (montré une fois, seul le hachage est gardé), `GET` dit s'il existe, `DELETE` le coupe. Un nouveau lien remplace l'ancien, qui répond aussitôt 404. Le flux public est `GET /ical/<jeton>.ics` (garde regroupée en blocs, rendez-vous, deux mois en arrière et un an devant), sans session.
+- Le lien est lié au parent, pas à la famille : un parent parti ne lit plus rien. `CalendarFeed` gagne sa clé étrangère vers `User` (migration `calendar_feed_user`).
+- `buildICS` passe dans le domaine. Bug de la V1 corrigé : `"\;"` vaut `";"` en JavaScript, les points-virgules n'étaient pas échappés (et le test vérifiait la même erreur).
+- Nouvelle variable : `API_URL`, l'adresse publique de l'API, pour construire le lien d'agenda.
+- Suppression de compte : `DELETE /auth/me`. Le parent part avec ses sessions, ses notifications et son lien d'agenda. Dernier parent : la famille part aussi, et tous ses fichiers R2 (préfixe `<famille>/`, après le commit). Sinon la famille reste à l'autre parent avec l'historique commun (messages signés `author: null`, documents, rendez-vous). Les demandes de garde en attente sont annulées, et les invitations non utilisées du parent parti sont effacées.
+- La V1 renvoyait la suppression à un mail au support ; elle est maintenant en libre-service, comme le dit la spec (section 7).
+- Bug évité : un invité prenait toujours le côté B. Après le départ du parent A, le parent suivant aurait reçu « Famille complète ». Il prend maintenant le côté libre.
+- Pièces jointes des mails : ce sont des lignes `Document`, donc `GET /documents/:id/download` les sert déjà. Rien à ajouter.
+- Reste à faire avec Stripe : arrêter l'abonnement quand la famille est supprimée.

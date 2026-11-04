@@ -1,5 +1,6 @@
 import { AuthenticationModule } from "@nestjs/authentication";
 import { Module } from "@nestjs/common";
+import { AccountService } from "./account.service";
 import { AuthController } from "./auth.controller";
 import { AuthService } from "./auth.service";
 import { LoginCodeMailer } from "./login-code.mailer";
@@ -17,6 +18,12 @@ import { SessionUserProvider } from "./session-user.provider";
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, LoginCodeMailer, PrismaSessionStore, SessionUserProvider],
+  providers: [
+    AccountService,
+    AuthService,
+    LoginCodeMailer,
+    PrismaSessionStore,
+    SessionUserProvider,
+  ],
 })
 export class AuthModule {}

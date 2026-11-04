@@ -49,6 +49,7 @@ model User {
   member        Member?
   sessions      Session[]
   notifications Notification[]
+  calendarFeed  CalendarFeed?
 }
 
 // A pending sign-in. One per address: asking again replaces the previous code.
@@ -253,8 +254,11 @@ model Notification {
   @@index([sentAt, createdAt])
 }
 
+// One private calendar link per parent. Only the token's hash is stored.
 model CalendarFeed {
   userId    String   @id @db.Uuid
   tokenHash String   @unique
   createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

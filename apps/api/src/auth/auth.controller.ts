@@ -1,9 +1,10 @@
 import { CurrentUser, Public } from "@nestjs/authentication";
-import { Body, Controller, Get, HttpCode, Post } from "@nestjs/common";
+import { Body, Controller, Delete, Get, HttpCode, Post } from "@nestjs/common";
 import { ApiBody } from "@nestjs/swagger";
 import { Throttle } from "@nestjs/throttler";
 import { bodyOf } from "../common/body-of";
 import { ZodPipe } from "../common/zod.pipe";
+import { AccountService } from "./account.service";
 import {
   type RequestCodeDto,
   requestCodeSchema,
@@ -15,7 +16,10 @@ import type { AuthUser } from "./session-user.provider";
 
 @Controller("auth")
 export class AuthController {
-  constructor(private readonly auth: AuthService) {}
+  constructor(
+    private readonly auth: AuthService,
+    private readonly accounts: AccountService,
+  ) {}
 
   @Public()
   @Throttle({ default: { ttl: 60_000, limit: 5 } })
@@ -38,6 +42,13 @@ export class AuthController {
   @Get("me")
   me(@CurrentUser() user: AuthUser) {
     return user;
+  }
+
+  /** For good: the account, and the family if no other parent is left. */
+  @Delete("me")
+  @HttpCode(204)
+  async deleteAccount(@CurrentUser() user: AuthUser) {
+    await this.accounts.delete(user.id);
   }
 
   @Post("logout")

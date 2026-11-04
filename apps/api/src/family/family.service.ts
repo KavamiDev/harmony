@@ -125,7 +125,7 @@ export class FamilyService {
     };
   }
 
-  /** Second parent: consumes the invite and joins on side B. */
+  /** Second parent: consumes the invite and takes the free side (B, or A after a departure). */
   async accept(userId: string, token: string, displayName: string) {
     const invite = await this.findInvite(token);
     if (!invite) throw new NotFoundException("Invitation inconnue.");
@@ -140,9 +140,12 @@ export class FamilyService {
           data: { usedAt: new Date(), usedBy: userId },
         });
         if (claimed.count === 0) throw new ConflictException("Invitation used.");
-        await tx.member.create({
-          data: { familyId: invite.familyId, userId, displayName, side: "B" },
+        const taken = await tx.member.findFirst({
+          where: { familyId: invite.familyId },
+          select: { side: true },
         });
+        const side = taken?.side === "B" ? "A" : "B";
+        await tx.member.create({ data: { familyId: invite.familyId, userId, displayName, side } });
       });
     } catch (error) {
       if (isDuplicate(error)) throw new ConflictException("Famille complète.");

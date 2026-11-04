@@ -8,6 +8,7 @@ import { LoginCodeMailer } from "../src/auth/login-code.mailer";
 import { type NoticeMail, NotificationMailer } from "../src/notifications/notification.mailer";
 import { NotificationSender } from "../src/notifications/notification.sender";
 import { PrismaService } from "../src/prisma/prisma.service";
+import { StorageService } from "../src/storage/storage.service";
 
 export const MAIL_IN_SECRET = "test-mail-in-secret";
 
@@ -57,6 +58,7 @@ export async function startApp(options: { storage?: boolean } = {}) {
   const app: INestApplication = moduleRef.createNestApplication();
   await app.listen(0);
   const base = await app.getUrl();
+  process.env.API_URL = base; // links handed out by the API (calendar feed) point here
 
   const call = (
     method: string,
@@ -83,6 +85,7 @@ export async function startApp(options: { storage?: boolean } = {}) {
     /** While on, every notification mail fails as if the provider were down. */
     mailDown,
     prisma: app.get(PrismaService),
+    storage: app.get(StorageService),
     /** What the one-minute sweep does, without waiting for it. */
     wakeNotifications: () => app.get(NotificationSender).wake(),
     call,
