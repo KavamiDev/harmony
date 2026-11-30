@@ -30,9 +30,8 @@ export function acceptAttachment(a: { mime: string; filename: string; size: numb
 }
 
 export function safeFileName(name: string): string {
-  const base = name
-    .split(/[/\\]/)
-    .pop()!
+  const base = (name.split(/[/\\]/).pop() ?? "")
+    // biome-ignore lint/suspicious/noControlCharactersInRegex: on retire justement les caractères de contrôle d'un nom de fichier
     .replace(/[\u0000-\u001f]/g, "")
     .trim();
   return base || "piece-jointe";

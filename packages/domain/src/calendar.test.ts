@@ -41,7 +41,7 @@ describe("groupByDay", () => {
     ];
     const g = groupByDay(events, (iso) => iso.slice(0, 10));
     expect([...g.keys()]).toEqual(["2026-10-22", "2026-10-23"]);
-    expect(g.get("2026-10-22")!.map((e) => e.id)).toEqual(["a", "b"]);
+    expect(g.get("2026-10-22")?.map((e) => e.id)).toEqual(["a", "b"]);
   });
 });
 

@@ -113,7 +113,12 @@ describe("handleMail", () => {
     const s = fakeStore();
     await handleMail({ raw: SCHOOL, to: "lea.martin@harmony.fr", domain: DOMAIN, store: s.store });
     expect(
-      await handleMail({ raw: SCHOOL, to: "lea.martin@harmony.fr", domain: DOMAIN, store: s.store }),
+      await handleMail({
+        raw: SCHOOL,
+        to: "lea.martin@harmony.fr",
+        domain: DOMAIN,
+        store: s.store,
+      }),
     ).toEqual({ status: "duplicate" });
     expect(s.uploads).toHaveLength(1);
   });

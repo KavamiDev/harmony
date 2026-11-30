@@ -27,7 +27,7 @@ describe("verifyStripeSignature", () => {
     expect(
       await verifyStripeSignature(payload, await sign(payload, t, "whsec_other"), SECRET, now),
     ).toBe(false);
-    expect(await verifyStripeSignature(payload + " ", await sign(payload, t), SECRET, now)).toBe(
+    expect(await verifyStripeSignature(`${payload} `, await sign(payload, t), SECRET, now)).toBe(
       false,
     );
     expect(await verifyStripeSignature(payload, await sign(payload, t - 600), SECRET, now)).toBe(

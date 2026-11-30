@@ -35,7 +35,8 @@ export const isMailLocal = (s: string) => LOCAL.test(s);
 /** Local part of a recipient on our domain, or null. Accepts "Name <a@b>" forms. */
 export function recipientLocal(address: string, domain: string): string | null {
   const m = address.trim().match(/<?([^<>\s@]+)@([^<>\s@]+)>?$/);
-  if (!m || m[2]!.toLowerCase() !== domain.toLowerCase()) return null;
-  const local = m[1]!.toLowerCase();
+  const [, user, host] = m ?? [];
+  if (!user || host?.toLowerCase() !== domain.toLowerCase()) return null;
+  const local = user.toLowerCase();
   return isMailLocal(local) ? local : null;
 }

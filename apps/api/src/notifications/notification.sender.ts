@@ -96,8 +96,10 @@ export class NotificationSender implements OnApplicationBootstrap, BeforeApplica
         orderBy: { sentAt: "desc" },
         select: { sentAt: true },
       });
-      if (isThrottled(noticeKind(n.kind), last?.sentAt ?? null, Date.now()))
-        return await done("throttled");
+      if (isThrottled(noticeKind(n.kind), last?.sentAt ?? null, Date.now())) {
+        await done("throttled");
+        return;
+      }
 
       const [recipient, notice] = await Promise.all([
         this.prisma.member.findFirst({
@@ -107,7 +109,10 @@ export class NotificationSender implements OnApplicationBootstrap, BeforeApplica
         this.notice(n),
       ]);
       // The parent left the family, or what was announced is gone.
-      if (!recipient || !notice) return await done("gone");
+      if (!recipient || !notice) {
+        await done("gone");
+        return;
+      }
 
       await this.mailer.send(recipient.user.email, buildEmail(notice));
       await done();

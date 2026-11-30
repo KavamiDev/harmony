@@ -18,8 +18,8 @@ export function describeChange(c: ChangeLike, names: Record<Side, string>, child
   if (c.kind === "cycle")
     return `Nouveau rythme : ${cycleLabel(c.cycle ?? "").toLowerCase()}, changement à ${fmtHandover(c.handover_time ?? "18:00")}`;
   const who = `${child} chez ${names[(c.side ?? "A") as Side]}`;
-  const start = c.start_date!,
-    end = c.end_date!;
+  const { start_date: start, end_date: end } = c;
+  if (!start || !end) return who; // un changement ponctuel a toujours ses deux dates
   if (start === end)
     return `${who} le ${fmtDay(start, { weekday: "long", day: "numeric", month: "long" })}`;
   const sameMonth = start.slice(0, 7) === end.slice(0, 7);

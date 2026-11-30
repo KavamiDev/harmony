@@ -65,7 +65,7 @@ export function handovers(plan: CustodyPlan, from: string, to: string, overrides
   const days = custodyRange(plan, from, to, overrides);
   return days
     .slice(1)
-    .filter((d, i) => d.side !== days[i]!.side)
+    .filter((d, i) => d.side !== days[i]?.side)
     .map((d) => ({ date: d.date, to: d.side }));
 }
 

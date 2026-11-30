@@ -60,9 +60,7 @@ describe("isMailLocal", () => {
 describe("recipientLocal", () => {
   it("extracts the local part for our domain, case-insensitive", () => {
     expect(recipientLocal("Lea.Martin@Harmony.example", "harmony.example")).toBe("lea.martin");
-    expect(recipientLocal("<lea.martin2@harmony.example>", "harmony.example")).toBe(
-      "lea.martin2",
-    );
+    expect(recipientLocal("<lea.martin2@harmony.example>", "harmony.example")).toBe("lea.martin2");
   });
   it("refuses other domains or malformed locals", () => {
     expect(recipientLocal("lea.martin@evil.example", "harmony.example")).toBeNull();

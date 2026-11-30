@@ -78,15 +78,18 @@ export function buildICS(input: {
   // Consecutive days in the same home become one all-day event.
   const days = custodyRange(input.plan, input.from, input.to, input.overrides);
   for (let i = 0; i < days.length; ) {
+    const first = days[i];
+    if (!first) break;
     let j = i;
-    while (j + 1 < days.length && days[j + 1]!.side === days[i]!.side) j++;
-    const { date, side } = days[i]!;
+    while (days[j + 1]?.side === first.side) j++;
+    const { date, side } = first;
+    const lastDate = days[j]?.date ?? date;
     lines.push(
       "BEGIN:VEVENT",
       `UID:custody-${dateValue(date)}-${side}@harmony`,
       stamp,
       `DTSTART;VALUE=DATE:${dateValue(date)}`,
-      `DTEND;VALUE=DATE:${dateValue(addDays(days[j]!.date, 1))}`,
+      `DTEND;VALUE=DATE:${dateValue(addDays(lastDate, 1))}`,
       `SUMMARY:${escapeText(`${input.child} chez ${input.names[side]}`)}`,
       "TRANSP:TRANSPARENT",
       "END:VEVENT",
