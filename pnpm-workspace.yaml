@@ -12,8 +12,13 @@ minimumReleaseAgeExclude:
   - "@next/swc-win32-arm64-msvc@16.4.4"
   - "@next/swc-win32-x64-msvc@16.4.4"
   - next@16.4.4
+  - knip@6.44.2
 allowBuilds:
   "@prisma/engines": true
   "@swc/core": true
   prisma: true
   "@scarf/scarf": false
+  # Dépendances de Testcontainers : leurs scripts natifs sont optionnels.
+  cpu-features: false
+  protobufjs: false
+  ssh2: false

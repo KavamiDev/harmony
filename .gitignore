@@ -11,3 +11,8 @@ apps/api/src/generated/
 .DS_Store
 .vscode/
 *.tsbuildinfo
+
+# Harnais Claude : état local, jamais commité
+.claude/settings.local.json
+.claude/.state/
+.claude/tests.lock

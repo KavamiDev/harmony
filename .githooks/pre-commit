@@ -1,0 +1,6 @@
+#!/bin/sh
+# Rapide : seulement les fichiers indexés. Le reste (types, tests) est vérifié par la CI et le hook Stop.
+pnpm exec biome check --staged --no-errors-on-unmatched || {
+  echo "pre-commit : Biome refuse le commit. Lance \`pnpm format\` puis corrige le reste." >&2
+  exit 1
+}

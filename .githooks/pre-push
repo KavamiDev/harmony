@@ -1,0 +1,6 @@
+#!/bin/sh
+# Avant d'envoyer : types et architecture (une minute au plus). Les tests e2e tournent en CI.
+pnpm typecheck && pnpm arch || {
+  echo "pre-push : types ou architecture en erreur, push annulé." >&2
+  exit 1
+}

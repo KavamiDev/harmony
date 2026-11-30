@@ -56,4 +56,15 @@ A Payment Link carries the family id; `POST /stripe/webhook` activates or extend
 Locally: `stripe listen --forward-to localhost:4000/stripe/webhook`, then put the printed
 secret in `STRIPE_WEBHOOK_SECRET`.
 
+## Développer avec Claude Code
+
+Le dépôt embarque un harnais qui force l'agent à produire du code juste et testé. Méthode et règles :
+`CLAUDE.md` (racine et un par dossier). Détail du harnais : `docs/adr/0001-harnais.md`.
+
+- `/feature <description>` : spec, plan, tests verrouillés, code, vérification, relecture, journal.
+- `/review` : relecture du diff par un agent qui ne l'a pas écrit.
+- `/lesson <erreur>` : transforme une erreur en barrière automatique.
+- Verrou des tests : `.claude/tests.lock`, que toi seul retires (`rm .claude/tests.lock`).
+- `pnpm check` : lint, types, architecture (`pnpm arch`), code mort (`pnpm knip`), tests.
+
 Spec: `docs/SPEC.md` · Later: `docs/LATER.md`

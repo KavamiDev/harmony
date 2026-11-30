@@ -1,0 +1,11 @@
+{
+  "//": "Lu seulement par dependency-cruiser, pour résoudre les alias de chaque app.",
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "jsx": "preserve",
+    "paths": { "@/*": ["apps/web/src/*"] }
+  }
+}
