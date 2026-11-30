@@ -79,7 +79,7 @@ export default async function Preview() {
         <section aria-labelledby="mails" className="card p-5 sm:p-6">
           <div className="flex items-center justify-between gap-2">
             <h2 id="mails" className="flex items-center gap-2 text-lg font-bold">
-              <span className="grid size-9 place-items-center rounded-full bg-peach text-side-a">
+              <span className="tile size-9 bg-peach text-side-a">
                 <Icon name="mail" className="size-5" />
               </span>
               Mails de {child}
@@ -105,7 +105,7 @@ export default async function Preview() {
         {/* Agenda */}
         <section aria-labelledby="agenda" className="card p-5 sm:p-6">
           <h2 id="agenda" className="flex items-center gap-2 text-lg font-bold">
-            <span className="grid size-9 place-items-center rounded-full bg-mint text-brand">
+            <span className="tile size-9 bg-mint text-brand">
               <Icon name="calendar" className="size-5" />
             </span>
             À venir
@@ -134,7 +134,7 @@ export default async function Preview() {
         <section aria-labelledby="messages" className="card overflow-hidden md:col-span-2">
           <div className="p-5 sm:p-6">
             <h2 id="messages" className="flex items-center gap-2 text-lg font-bold">
-              <span className="grid size-9 place-items-center rounded-full bg-butter text-[#9a7a12]">
+              <span className="tile size-9 bg-butter text-[#7a5c00]">
                 <Icon name="chat" className="size-5" />
               </span>
               Messages
@@ -159,7 +159,7 @@ export default async function Preview() {
                 id="msg"
                 disabled
                 placeholder="Écrire à Alex…"
-                className="min-h-12 flex-1 rounded-full border border-line bg-bg px-4 text-[15px]"
+                className="min-h-12 flex-1 rounded-full border-[2.5px] border-ink bg-white px-4 text-[15px]"
               />
               <button type="submit" disabled className="btn btn-primary opacity-60">
                 Envoyer

@@ -74,7 +74,7 @@ function Inbox({ data }: { data: FamilyData }) {
       ) : (
         <section className="card hidden place-items-center p-10 text-center text-muted md:grid">
           <span>
-            <span className="mx-auto mb-3 grid size-14 place-items-center rounded-full bg-peach text-side-a">
+            <span className="mx-auto mb-3 tile size-14 bg-peach text-side-a">
               <Icon name="mail" />
             </span>
             Choisissez un mail pour le lire.

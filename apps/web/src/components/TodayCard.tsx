@@ -12,6 +12,7 @@ import {
   type Side,
   todayLocal,
 } from "@harmony/domain";
+import { Icon } from "./art";
 
 export const SIDE_STYLE: Record<Side, { dot: string; soft: string; text: string }> = {
   A: { dot: "bg-side-a", soft: "bg-side-a-soft", text: "text-side-a" },
@@ -38,11 +39,22 @@ export default function TodayCard({
 
   return (
     <section aria-labelledby="today" className="card overflow-hidden md:col-span-2">
-      <div className={`${SIDE_STYLE[side].soft} px-6 pt-6 pb-2`}>
-        <p className="text-sm font-semibold text-muted first-letter:uppercase">
-          {fmtDay(today, { weekday: "long", day: "numeric", month: "long" })}
-        </p>
-        <h1 id="today" className="mt-1 font-display text-3xl font-medium sm:text-4xl">
+      <div className={`${SIDE_STYLE[side].soft} border-b-[3px] border-ink px-6 pt-6 pb-4`}>
+        <div className="flex flex-wrap items-center gap-3">
+          <span aria-hidden="true" className="flex items-center gap-2">
+            <span className={`tile size-10 bg-white ${SIDE_STYLE.A.text}`}>
+              <Icon name="home" className="size-6" />
+            </span>
+            <span className="tracking-[0.3em] text-muted">···</span>
+            <span className={`tile size-10 bg-white ${SIDE_STYLE.B.text}`}>
+              <Icon name="home" className="size-6" />
+            </span>
+          </span>
+          <p className="sticker ml-auto text-sm first-letter:uppercase">
+            {fmtDay(today, { weekday: "long", day: "numeric", month: "long" })}
+          </p>
+        </div>
+        <h1 id="today" className="mt-4 font-display text-3xl font-bold sm:text-4xl">
           Aujourd'hui, {child} est chez <span className={SIDE_STYLE[side].text}>{names[side]}</span>
         </h1>
         {next && (
@@ -61,14 +73,18 @@ export default function TodayCard({
             <li
               key={d.date}
               aria-label={`${fmtDay(d.date, { weekday: "long", day: "numeric" })} : chez ${names[d.side]}`}
-              className={`rounded-xl py-2 text-center ${d.date === today ? "ring-2 ring-ink/70" : ""} ${SIDE_STYLE[d.side].soft}`}
+              className={dayClass(d.side, d.date === today)}
             >
-              <span className="block text-[11px] font-semibold text-muted uppercase">
+              <span
+                className={`block text-[11px] font-semibold uppercase ${d.date === today ? "text-ink" : "text-muted"}`}
+              >
                 {fmtDay(d.date, { weekday: "short" }).replace(".", "")}
               </span>
-              <span className="block text-lg font-bold">{fmtDay(d.date, { day: "numeric" })}</span>
+              <span className="block font-display text-lg font-bold">
+                {fmtDay(d.date, { day: "numeric" })}
+              </span>
               <span
-                className={`mx-auto mt-1 block size-2 rounded-full ${SIDE_STYLE[d.side].dot}`}
+                className={`mx-auto mt-1 block size-2.5 rounded-full border-2 border-ink ${SIDE_STYLE[d.side].dot}`}
               />
             </li>
           ))}
@@ -84,4 +100,12 @@ export default function TodayCard({
       </div>
     </section>
   );
+}
+
+/** Today is a tilted sun sticker (muted text would fail contrast on it); other days take the parent's tint. */
+function dayClass(side: Side, isToday: boolean): string {
+  const base = "rounded-2xl border-[2.5px] border-ink py-2 text-center";
+  return isToday
+    ? `${base} -rotate-3 scale-105 bg-sun shadow-[3px_3px_0_var(--color-ink)]`
+    : `${base} ${SIDE_STYLE[side].soft}`;
 }

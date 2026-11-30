@@ -45,7 +45,7 @@ export default function CalendarFeed({ child }: { child: string }) {
   return (
     <section aria-labelledby="feed" className="card p-5 sm:p-6">
       <h2 id="feed" className="flex items-center gap-2 text-lg font-bold">
-        <span className="grid size-9 place-items-center rounded-full bg-mint text-brand">
+        <span className="tile size-9 bg-mint text-brand">
           <Icon name="calendar" className="size-5" />
         </span>
         Dans mon agenda
@@ -65,7 +65,7 @@ export default function CalendarFeed({ child }: { child: string }) {
             readOnly
             value={link}
             onFocus={(e) => e.target.select()}
-            className="min-h-11 w-full rounded-2xl border border-line bg-bg px-4 text-sm"
+            className="min-h-11 w-full rounded-2xl border-[2.5px] border-ink bg-white px-4 text-sm"
           />
           <div className="flex flex-wrap gap-2">
             <a href={webcal} className="btn btn-primary !min-h-11 text-sm">

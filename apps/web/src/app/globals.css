@@ -1,35 +1,41 @@
 @import "tailwindcss";
 
-/* Warm, soft, a little childlike: cream paper, sage greens, pastel dots, serif titles. */
+/*
+ * Playful "sticker" look: cream paper, ink outlines, flat offset shadows, bright pastels.
+ * Text colours (brand, side-a, side-b, muted) are darker than the mockup so they reach
+ * WCAG AA (4.5:1) on white and on their own soft tint.
+ */
 @theme {
-  --color-bg: #f7f5ec;
+  --color-bg: #fff8e7;
   --color-surface: #ffffff;
-  --color-ink: #24312a;
-  --color-muted: #5d6a61;
-  --color-line: #e3e6d5;
+  --color-ink: #2b2350;
+  --color-muted: #6b6391;
+  --color-line: #eee2c6;
 
-  --color-brand: #4e7d5b;
-  --color-brand-strong: #3d6748;
-  --color-leaf: #8dbd7c;
-  --color-meadow: #c8e1b0;
-  --color-meadow-soft: #e3efd3;
+  --color-brand: #1d7f55;
+  --color-brand-strong: #166a46;
+  --color-leaf: #4cc38a;
+  --color-meadow: #bfeccf;
+  --color-meadow-soft: #dff6e8;
 
-  --color-sun: #f5c64a;
-  --color-peach: #f8dccf;
-  --color-butter: #fbf0c4;
-  --color-sky: #d7ebf1;
-  --color-mint: #e1f0da;
+  --color-sun: #ffc93c;
+  --color-pink: #ff8fc7;
+  --color-pink-soft: #ffe0ef;
+  --color-peach: #ffe1d6;
+  --color-butter: #fff1c4;
+  --color-sky: #d6ecff;
+  --color-mint: #dff6e8;
 
-  --color-side-a: #c9724d; /* parent A: terracotta house */
-  --color-side-a-soft: #f8dccf;
-  --color-side-b: #4a87a8; /* parent B: blue house */
-  --color-side-b-soft: #d7ebf1;
+  --color-side-a: #b8401f; /* parent A: coral house */
+  --color-side-a-soft: #ffe1d6;
+  --color-side-b: #1d64b0; /* parent B: blue house */
+  --color-side-b-soft: #d6ecff;
 }
 
 /* Fonts from next/font (see layout.tsx). */
 @theme inline {
   --font-sans: var(--font-nunito), system-ui, sans-serif;
-  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-display: var(--font-fredoka), var(--font-nunito), system-ui, sans-serif;
 }
 
 @layer base {
@@ -42,10 +48,15 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
   :focus-visible {
-    outline: 3px solid var(--color-brand);
+    outline: 3px solid var(--color-side-b);
     outline-offset: 3px;
-    border-radius: 8px;
+    border-radius: 10px;
   }
 }
 
@@ -57,20 +68,34 @@
     gap: 0.5rem;
     min-height: 3rem;
     padding: 0 1.5rem;
-    border-radius: 999px;
-    font-weight: 700;
-    font-size: 0.95rem;
+    border: 3px solid var(--color-ink);
+    border-radius: 1.1rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1rem;
+    box-shadow: 4px 4px 0 var(--color-ink);
     transition:
       background-color 0.15s,
-      transform 0.15s;
+      transform 0.1s,
+      box-shadow 0.1s;
   }
+  .btn:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 5px 5px 0 var(--color-ink);
+  }
+  /* Pressed: the sticker sinks onto its shadow. */
   .btn:active {
-    transform: translateY(1px);
+    transform: translate(3px, 3px);
+    box-shadow: 1px 1px 0 var(--color-ink);
+  }
+  .btn:disabled {
+    opacity: 0.55;
+    transform: none;
+    box-shadow: 4px 4px 0 var(--color-ink);
   }
   .btn-primary {
     background: var(--color-brand);
     color: #fff;
-    box-shadow: 0 6px 16px -8px rgb(61 103 72 / 0.7);
   }
   .btn-primary:hover {
     background: var(--color-brand-strong);
@@ -78,21 +103,63 @@
   .btn-soft {
     background: #fff;
     color: var(--color-ink);
-    box-shadow: 0 4px 14px -8px rgb(36 49 42 / 0.35);
   }
   .btn-soft:hover {
-    background: var(--color-meadow-soft);
+    background: var(--color-butter);
   }
   .eyebrow {
-    font-size: 0.75rem;
-    letter-spacing: 0.22em;
-    font-weight: 700;
-    color: var(--color-brand);
+    font-family: var(--font-display);
+    font-size: 0.8rem;
+    letter-spacing: 0.14em;
+    font-weight: 600;
+    color: var(--color-side-a);
     text-transform: uppercase;
   }
   .card {
     background: #fff;
-    border-radius: 1.5rem;
-    box-shadow: 0 10px 30px -18px rgb(36 49 42 / 0.35);
+    border: 3px solid var(--color-ink);
+    border-radius: 1.75rem;
+    box-shadow: 6px 6px 0 var(--color-ink);
+  }
+  /* Small tilted label: "14 jours offerts", the date on the today card. */
+  .sticker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.3rem 0.9rem;
+    border: 2.5px solid var(--color-ink);
+    border-radius: 999px;
+    background: var(--color-pink);
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-weight: 600;
+    transform: rotate(-3deg);
+  }
+  /* One highlighted word in a big title. */
+  .highlight {
+    display: inline-block;
+    padding: 0 0.25em;
+    border: 3px solid var(--color-ink);
+    border-radius: 0.9rem;
+    background: var(--color-sun);
+    transform: rotate(-2deg);
+  }
+  /* Outlined icon tile; pair with a bg-* tint. */
+  .tile {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border: 2.5px solid var(--color-ink);
+    border-radius: 0.9rem;
+    box-shadow: 2px 2px 0 var(--color-ink);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .btn:hover,
+  .btn:active {
+    transition: none;
+    transform: none;
   }
 }

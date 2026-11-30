@@ -180,13 +180,13 @@ function UploadCard({ onDone }: { onDone: () => void }) {
   return (
     <section aria-labelledby="upload" className="card h-fit p-5 sm:p-6">
       <h2 id="upload" className="flex items-center gap-2 text-lg font-bold">
-        <span className="grid size-9 place-items-center rounded-full bg-sky text-side-b">
+        <span className="tile size-9 bg-sky text-side-b">
           <Icon name="plus" className="size-5" />
         </span>
         Ajouter un document
       </h2>
       <form onSubmit={upload} className="mt-4 space-y-4">
-        <label className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-line bg-bg px-4 py-6 text-center hover:border-leaf">
+        <label className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-[2.5px] border-dashed border-ink bg-bg px-4 py-6 text-center hover:bg-butter">
           <Icon name="folder" className="size-8 text-brand" />
           <span className="font-bold">{file ? file.name : "Choisir un fichier"}</span>
           <span className="text-sm text-muted">
@@ -212,7 +212,7 @@ function UploadCard({ onDone }: { onDone: () => void }) {
             id="category"
             value={category}
             onChange={(e) => setCategory(e.target.value as Category)}
-            className="min-h-12 w-full rounded-2xl border border-line bg-bg px-4"
+            className="min-h-12 w-full rounded-2xl border-[2.5px] border-ink bg-white px-4"
           >
             {Object.entries(CATEGORIES).map(([k, v]) => (
               <option key={k} value={k}>

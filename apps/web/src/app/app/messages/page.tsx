@@ -149,7 +149,7 @@ function Thread({ data }: { data: FamilyData }) {
                     ? `Écrire à ${other.displayName}…`
                     : "L'autre parent lira ce message quand il vous aura rejoint."
                 }
-                className="max-h-40 min-h-12 flex-1 resize-y rounded-3xl border border-line bg-bg px-4 py-3 text-[15px] outline-none focus:border-brand focus:bg-white"
+                className="max-h-40 min-h-12 flex-1 resize-y rounded-3xl border-[2.5px] border-ink bg-white px-4 py-3 text-[15px] outline-none focus:shadow-[3px_3px_0_var(--color-ink)]"
               />
               <button
                 type="submit"

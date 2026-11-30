@@ -54,7 +54,7 @@ function HomeContent({ data }: { data: FamilyData }) {
       <section aria-labelledby="mails" className="card p-5 sm:p-6">
         <div className="flex items-center justify-between gap-2">
           <h2 id="mails" className="flex items-center gap-2 text-lg font-bold">
-            <span className="grid size-9 place-items-center rounded-full bg-peach text-side-a">
+            <span className="tile size-9 bg-peach text-side-a">
               <Icon name="mail" className="size-5" />
             </span>
             Mails de {child.firstName}
@@ -92,7 +92,7 @@ function HomeContent({ data }: { data: FamilyData }) {
       <section aria-labelledby="agenda" className="card p-5 sm:p-6">
         <div className="flex items-center justify-between gap-2">
           <h2 id="agenda" className="flex items-center gap-2 text-lg font-bold">
-            <span className="grid size-9 place-items-center rounded-full bg-mint text-brand">
+            <span className="tile size-9 bg-mint text-brand">
               <Icon name="calendar" className="size-5" />
             </span>
             À venir
@@ -119,7 +119,7 @@ function HomeContent({ data }: { data: FamilyData }) {
       <section aria-labelledby="last-messages" className="card p-5 sm:p-6 md:col-span-2">
         <div className="flex items-center justify-between gap-2">
           <h2 id="last-messages" className="flex items-center gap-2 text-lg font-bold">
-            <span className="grid size-9 place-items-center rounded-full bg-butter text-[#9a7a12]">
+            <span className="tile size-9 bg-butter text-[#7a5c00]">
               <Icon name="chat" className="size-5" />
             </span>
             Messages
@@ -203,7 +203,7 @@ function InviteCard({ child }: { child: string }) {
     <section aria-labelledby="invite" className="card overflow-hidden md:col-span-2">
       <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
         <div className="flex items-start gap-3">
-          <span className="grid size-11 shrink-0 place-items-center rounded-full bg-sky text-side-b">
+          <span className="tile size-11 bg-sky text-side-b">
             <Icon name="family" />
           </span>
           <div>
@@ -240,7 +240,7 @@ function InviteCard({ child }: { child: string }) {
             readOnly
             value={link}
             onFocus={(e) => e.target.select()}
-            className="mt-1.5 min-h-11 w-full rounded-2xl border border-line bg-bg px-4 text-sm"
+            className="mt-1.5 min-h-11 w-full rounded-2xl border-[2.5px] border-ink bg-white px-4 text-sm"
           />
         </div>
       )}

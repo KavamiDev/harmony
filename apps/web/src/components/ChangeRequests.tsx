@@ -49,7 +49,7 @@ export default function ChangeRequests({
     >
       <div className="p-5 sm:p-6">
         <h2 id="requests" className="flex items-center gap-2 text-lg font-bold">
-          <span className="grid size-9 place-items-center rounded-full bg-butter text-[#9a7a12]">
+          <span className="tile size-9 bg-butter text-[#7a5c00]">
             <Icon name="calendar" className="size-5" />
           </span>
           Changements à valider

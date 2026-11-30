@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Nunito } from "next/font/google";
+import { Fredoka, Nunito } from "next/font/google";
 import type { ReactNode } from "react";
 import { SessionProvider } from "@/lib/session";
 import "./globals.css";
@@ -10,10 +10,11 @@ const nunito = Nunito({
   weight: ["400", "600", "700", "800"],
   variable: "--font-nunito",
 });
-const fraunces = Fraunces({
+// Round display face for titles and buttons; Nunito stays for long texts (mails, messages).
+const fredoka = Fredoka({
   subsets: ["latin"],
-  weight: ["500", "600"],
-  variable: "--font-fraunces",
+  weight: ["500", "600", "700"],
+  variable: "--font-fredoka",
 });
 
 export const metadata: Metadata = {
@@ -24,11 +25,11 @@ export const metadata: Metadata = {
   icons: { icon: "/icon.svg", apple: "/icon.svg" },
 };
 
-export const viewport: Viewport = { themeColor: "#f7f5ec", viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#fff8e7", viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="fr" className={`${nunito.variable} ${fraunces.variable}`}>
+    <html lang="fr" className={`${nunito.variable} ${fredoka.variable}`}>
       <body>
         <SessionProvider>{children}</SessionProvider>
       </body>

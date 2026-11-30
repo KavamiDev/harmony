@@ -126,7 +126,7 @@ export default function Welcome() {
             {(Object.keys(PRESETS) as PresetId[]).map((id) => (
               <label
                 key={id}
-                className={`cursor-pointer rounded-2xl border-2 px-3 py-2.5 text-sm font-bold transition ${preset === id ? "border-brand bg-mint" : "border-line bg-bg hover:border-leaf"}`}
+                className={`cursor-pointer rounded-2xl border-2 px-3 py-2.5 text-sm font-bold transition ${preset === id ? "border-ink bg-sun shadow-[2px_2px_0_var(--color-ink)]" : "border-line bg-bg hover:border-leaf"}`}
               >
                 <input
                   type="radio"

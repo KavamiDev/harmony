@@ -153,8 +153,12 @@ function CalendarContent({ data }: { data: FamilyData }) {
                       setChanging(false);
                     }}
                     aria-pressed={d === selected}
-                    aria-label={`${fmtDay(d, { weekday: "long", day: "numeric", month: "long" })}, chez ${names[side]}${changed ? ", jour modifié" : ""}${pend ? ", changement en attente" : ""}${evs.length ? `, ${evs.length} rendez-vous` : ""}`}
-                    className={`flex min-h-14 flex-col items-center rounded-xl pt-1.5 pb-1 transition sm:min-h-20 sm:items-start sm:px-2 ${SIDE_STYLE[side].soft} ${inMonth ? "" : "opacity-40"} ${d === selected ? "ring-2 ring-brand" : pend ? "outline-2 outline-dashed outline-[#c99a1e]" : ""}`}
+                    aria-label={dayLabel(d, names[side], { changed, pend, events: evs.length })}
+                    className={dayClass(SIDE_STYLE[side].soft, {
+                      inMonth,
+                      selected: d === selected,
+                      pend,
+                    })}
                   >
                     <span className="flex items-center gap-0.5">
                       <span
@@ -299,6 +303,34 @@ function CalendarContent({ data }: { data: FamilyData }) {
       </div>
     </main>
   );
+}
+
+/** Ce que lit un lecteur d'écran sur une case du mois. */
+function dayLabel(
+  day: string,
+  parent: string,
+  { changed, pend, events }: { changed: boolean; pend: boolean; events: number },
+) {
+  const parts = [
+    `${fmtDay(day, { weekday: "long", day: "numeric", month: "long" })}, chez ${parent}`,
+  ];
+  if (changed) parts.push("jour modifié");
+  if (pend) parts.push("changement en attente");
+  if (events) parts.push(`${events} rendez-vous`);
+  return parts.join(", ");
+}
+
+/** Classes d'une case du mois : couleur du parent, hors mois, sélection ou changement en attente. */
+function dayClass(
+  sideSoft: string,
+  { inMonth, selected, pend }: { inMonth: boolean; selected: boolean; pend: boolean },
+) {
+  const mark = selected
+    ? "ring-2 ring-brand"
+    : pend
+      ? "outline-2 outline-dashed outline-[#c99a1e]"
+      : "";
+  return `flex min-h-14 flex-col items-center rounded-xl pt-1.5 pb-1 transition sm:min-h-20 sm:items-start sm:px-2 ${sideSoft} ${inMonth ? "" : "opacity-40"} ${mark}`;
 }
 
 function EventForm({ day, onDone }: { day: string; onDone: () => void }) {
@@ -604,7 +636,7 @@ function CycleSettings({ data, onProposed }: { data: FamilyData; onProposed: () 
     <section aria-labelledby="cycle" className="card p-5 sm:p-6">
       <div className="flex items-center justify-between gap-2">
         <h2 id="cycle" className="flex items-center gap-2 text-lg font-bold">
-          <span className="grid size-9 place-items-center rounded-full bg-sky text-side-b">
+          <span className="tile size-9 bg-sky text-side-b">
             <Icon name="settings" className="size-5" />
           </span>
           Rythme de garde
@@ -634,7 +666,7 @@ function CycleSettings({ data, onProposed }: { data: FamilyData; onProposed: () 
             {([...Object.keys(PRESETS), "custom"] as Mode[]).map((id) => (
               <label
                 key={id}
-                className={`cursor-pointer rounded-2xl border-2 px-3 py-2 text-sm font-bold ${mode === id ? "border-brand bg-mint" : "border-line bg-bg"}`}
+                className={`cursor-pointer rounded-2xl border-2 px-3 py-2 text-sm font-bold ${mode === id ? "border-ink bg-sun shadow-[2px_2px_0_var(--color-ink)]" : "border-line bg-bg"}`}
               >
                 <input
                   type="radio"
